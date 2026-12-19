@@ -22,201 +22,33 @@
 })();
 </script>
 <style>
-/* ===== أنميشن التبديل بين الشمس والقمر (انزلاق جانبي ناعم بدون تداخل) ===== */
+/* أنميشن سلس عند التغيير بين الشمس والقمر */
 .theme-btn {
   position: relative;
   overflow: hidden;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  transition: transform 0.22s ease, background-color 0.3s ease, box-shadow 0.3s ease;
-}
-.theme-btn:hover {
-  transform: scale(1.06);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
 }
 .theme-btn svg {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-  will-change: transform, opacity;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
 }
-/* الوضع النهاري: القمر ظاهر، الشمس مسحوبة لليمين ومخفية */
-html[data-theme="light"] .theme-btn .moon {
-  transform: translateX(0) rotate(0deg);
-  opacity: 1;
+.theme-btn.swap svg {
+  animation: twstThemeSpin 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-html[data-theme="light"] .theme-btn .sun {
-  transform: translateX(130%) rotate(45deg);
-  opacity: 0;
-  pointer-events: none;
+@keyframes twstThemeSpin {
+  0%   { transform: rotate(-180deg) scale(0.45); opacity: 0; }
+  65%  { transform: rotate(15deg) scale(1.12); opacity: 1; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
 }
-/* الوضع الليلي: الشمس ظاهرة، القمر مسحوب لليسار ومخفي */
-html[data-theme="dark"] .theme-btn .sun {
-  transform: translateX(0) rotate(0deg);
-  opacity: 1;
-}
-html[data-theme="dark"] .theme-btn .moon {
-  transform: translateX(-130%) rotate(-45deg);
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* ===== زر العودة للأعلى: قلب ناعم بداخله مكنسة ===== */
-.to-top {
-  width: 56px;
-  height: 54px;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  filter: drop-shadow(0 6px 14px rgba(130, 92, 66, 0.28));
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, filter 0.3s ease;
-}
-.to-top:hover {
-  transform: translateY(-4px) scale(1.08);
-  filter: drop-shadow(0 10px 18px rgba(130, 92, 66, 0.38));
-}
-.to-top:active {
-  transform: scale(0.95);
-}
+/* تحسين شكل المكنسة وزر العودة للأعلى */
 .to-top svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.to-top.riding {
-  opacity: 0.3;
-  transform: scale(0.9);
-  pointer-events: none;
+.to-top:hover svg {
+  transform: translateY(-2px) rotate(-6deg);
 }
-
-/* المكنسة العملاقة الأفقية التي تكنس الشاشة من الأسفل للأعلى */
-.giant-broom-sweep {
-  position: fixed;
-  left: 50%;
-  bottom: -140px;
-  width: min(92vw, 680px);
-  height: 130px;
-  transform: translateX(-50%);
-  z-index: 9999;
-  pointer-events: none;
-  filter: drop-shadow(0 14px 28px rgba(70, 44, 28, 0.35));
-  will-change: transform, opacity;
-}
-
-/* ===== رموز الضغط (Sparks) بشكل ناعم ثلاثي الأبعاد وليس Flat ===== */
+/* السماح لألوان الرموز بالظهور بدون لون ثابت */
 .spark {
-  position: fixed;
-  pointer-events: none;
-  z-index: 9998;
-  width: var(--sz, 22px);
-  height: var(--sz, 22px);
-  transform: translate(-50%, -50%) scale(0.5);
-  filter: drop-shadow(0 3px 6px rgba(95, 62, 40, 0.26));
-  animation: sparkPopSoft 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
-}
-.spark svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-@keyframes sparkPopSoft {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(0deg); }
-  18%  { opacity: 1; transform: translate(calc(-50% + var(--dx) * 0.35), calc(-50% + var(--dy) * 0.35)) scale(1.12) rotate(calc(var(--rot) * 0.4)); }
-  65%  { opacity: 0.92; transform: translate(calc(-50% + var(--dx) * 0.85), calc(-50% + var(--dy) * 0.85)) scale(0.95) rotate(calc(var(--rot) * 0.85)); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.55) rotate(var(--rot)); }
-}
-
-/* ===== تطوير لوحة تحكم المديرة ===== */
-.admin-win {
-  max-width: 1080px !important;
-  width: 96vw !important;
-}
-.admin-dashboard-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.admin-stat-card {
-  background: var(--surface, rgba(255,255,255,0.65));
-  border: 1px solid var(--line, rgba(140,105,80,0.22));
-  border-radius: 14px;
-  padding: 10px 12px;
-  text-align: center;
-  box-shadow: 0 2px 8px rgba(90,60,40,0.06);
-}
-.admin-stat-card strong {
-  display: block;
-  font-size: 1.35rem;
-  font-family: var(--display);
-  color: var(--accent, #9c7256);
-  line-height: 1.2;
-}
-.admin-stat-card span {
-  font-size: 0.78rem;
-  color: var(--muted, #7a6454);
-}
-.admin-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line, rgba(140,105,80,0.2));
-}
-.admin-tabs .tab-btn {
-  padding: 7px 13px;
-  border-radius: 999px;
-  font-size: 0.84rem;
-  font-weight: 700;
-  transition: all 0.2s ease;
-}
-.admin-search-bar {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 12px 0 10px;
-  flex-wrap: wrap;
-}
-.admin-search-bar input {
-  flex: 1;
-  min-width: 200px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line, rgba(140,105,80,0.28));
-  background: var(--bg, #fbf7f0);
   color: inherit;
-  font-family: inherit;
-  font-size: 0.88rem;
-}
-.admin-panel-box {
-  border-radius: 16px !important;
-  padding: 16px !important;
-  box-shadow: 0 4px 16px rgba(90,60,40,0.07);
-}
-.admin-row {
-  border-radius: 12px !important;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.admin-row:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(90,60,40,0.09);
-}
-.admin-quick-badge {
-  font-size: 0.72rem;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(176,138,110,0.16);
-  color: var(--accent, #8f6548);
-  font-weight: 700;
 }
 </style>
 </head>
@@ -448,41 +280,7 @@ html[data-theme="dark"] .theme-btn .moon {
 </dialog>
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
-<button class="to-top" id="toTop" aria-label="العودة للأعلى" title="العودة للأعلى">
-  <svg viewBox="0 0 64 60" aria-hidden="true">
-    <defs>
-      <linearGradient id="heartBg" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#f3e3d3"/>
-        <stop offset="55%" stop-color="#dfbea2"/>
-        <stop offset="100%" stop-color="#c49a78"/>
-      </linearGradient>
-      <linearGradient id="heartRim" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#fff6ec"/>
-        <stop offset="100%" stop-color="#9e7454"/>
-      </linearGradient>
-      <linearGradient id="broomStick" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#9a6c49"/>
-        <stop offset="50%" stop-color="#c99b72"/>
-        <stop offset="100%" stop-color="#7c5334"/>
-      </linearGradient>
-      <linearGradient id="broomBristle" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#e8c89b"/>
-        <stop offset="100%" stop-color="#b88958"/>
-      </linearGradient>
-    </defs>
-    <!-- قلب ناعم ثلاثي الأبعاد -->
-    <path d="M32 55C29 52 6 37 6 19.5C6 10.5 13 4 21.5 4C26.5 4 30.2 6.6 32 10.2C33.8 6.6 37.5 4 42.5 4C51 4 58 10.5 58 19.5C58 37 35 52 32 55Z" fill="url(#heartBg)" stroke="url(#heartRim)" stroke-width="2.4"/>
-    <path d="M14 19C14 12.5 18.8 8.5 23.5 9.2" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linecap="round"/>
-    <!-- مكنسة داخل القلب -->
-    <g transform="rotate(-14 32 29)">
-      <rect x="30.2" y="11" width="3.6" height="17" rx="1.8" fill="url(#broomStick)"/>
-      <circle cx="32" cy="11" r="2.2" fill="#7c5334"/>
-      <rect x="26" y="26.5" width="12" height="3.2" rx="1.5" fill="#7c5334"/>
-      <path d="M26.8 29.5 L21.8 43.5 C25 45.2 39 45.2 42.2 43.5 L37.2 29.5 Z" fill="url(#broomBristle)" stroke="#8c623d" stroke-width="1.2" stroke-linejoin="round"/>
-      <path d="M28.5 30 L26 44 M32 30 L32 44.5 M35.5 30 L38 44" stroke="#9e7249" stroke-width="1.1" stroke-linecap="round"/>
-    </g>
-  </svg>
-</button>
+<button class="to-top" id="toTop" aria-label="العودة للأعلى"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.2v8.8" stroke-width="2"/><circle cx="12" cy="2" r="0.9" fill="currentColor" stroke="none"/><path d="M8.5 11.2h7" stroke-width="1.8"/><path d="M9 11.2L7 20.5c1.5.7 3.2 1 5 1s3.5-.3 5-1l-2-9.3z" fill="currentColor" fill-opacity="0.16"/><path d="M10.2 13.5L9.2 20.8M12 13.2v8M13.8 13.5l1 7.3" stroke-width="1.25"/></svg></button>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -625,588 +423,628 @@ window.TWST_CONFIG = {
     return `<span class="mini-avatar-shell"><span class="mini-avatar" style="${av.bg ? `background:${esc(safeHex(av.bg))};color:#fbf7f0` : ""}">${av.img ? `<img src="${esc(av.img)}" alt="">` : esc(av.letter)}</span>${fr ? `<img class="avatar-frame" src="${esc(fr)}" alt="">` : ""}</span>`;
   };
   const getActiveProfile = () => (state.user && state.profile) ? state.profile : {
-    id:"local", member_code:"#" + localGuest.id, display_name:localGuest.nick || "زائرة",
-    role:"guest", bio:localGuest.bio || "", favorite_chars:localGuest.favorite_chars || [],
-    avatar:localGuest.avatar || "", avatar_char:localGuest.avatar || "",
-    avatar_id:null, frame_id:null, title_id:null, custom_avatar_url:"",
-    created_at:new Date(localGuest.since || Date.now()).toISOString(), visits:localGuest.visits || 1
+    id:"local", member_code:"#" + localGuest.id, display_name:localGuest.nick.trim() || "زائرة",
+    bio:localGuest.bio || "", favorite_chars:localGuest.favorite_chars || [], avatar_char:localGuest.avatar || "",
+    avatar_id:null, frame_id:null, title_id:null, visits_count:localGuest.visits || 1, created_at:new Date(localGuest.since).toISOString()
   };
-  const applyAvatarToEl = (el, p, size = "md") => {
-    const av = resolveAvatar(p);
-    if (av.img) { el.innerHTML = `<img src="${esc(av.img)}" alt="">`; el.style.background = ""; el.style.color = ""; }
-    else { el.textContent = av.letter; el.style.background = av.bg ? safeHex(av.bg) : ""; el.style.color = av.bg ? "#fbf7f0" : ""; }
-  };
-  const syncAccountUI = () => {
-    const p = getActiveProfile(), favs = store.get("favs", []);
-    const isMember = Boolean(state.user), isAdmin = Boolean(state.isAdmin);
-    const badge = isAdmin ? "مديرة" : (isMember ? "عضوة" : "زائرة");
-    const displayName = (p.display_name || "زائرة").trim() || "زائرة";
-    const initial = resolveAvatar(p).letter || [...displayName][0] || "ز";
-    document.getElementById("acctInitial").textContent = initial;
-    document.getElementById("acctName").textContent = displayName;
+
+  async function loadCosmetics() {
+    if (!ready) return;
+    const { data, error } = await db.from("cosmetics").select("*").order("sort_order", { ascending:true }).order("created_at", { ascending:true });
+    if (!error && data) state.cosmetics = data;
+  }
+  async function fetchProfile(uid) {
+    if (!ready || !uid || uid === "local") return getActiveProfile();
+    if (state.profileCache.has(uid)) return state.profileCache.get(uid);
+    const { data } = await db.from("profiles").select("*").eq("id", uid).single();
+    if (data) state.profileCache.set(uid, data);
+    return data || null;
+  }
+  async function refreshSession() {
+    if (!ready) { renderAccountBar(); return; }
+    const { data:{ session } } = await db.auth.getSession();
+    state.user = session?.user || null;
+    if (state.user) {
+      state.profileCache.delete(state.user.id);
+      const { data:prof } = await db.from("profiles").select("*").eq("id", state.user.id).single();
+      state.profile = prof || null;
+      if (prof) state.profileCache.set(prof.id, prof);
+      const { data:adm } = await db.rpc("is_admin");
+      state.isAdmin = Boolean(adm);
+      if (!sessionStorage.getItem("visit_synced_" + state.user.id)) {
+        sessionStorage.setItem("visit_synced_" + state.user.id, "1");
+        await db.rpc("increment_my_visit");
+        const { data:upd } = await db.from("profiles").select("*").eq("id", state.user.id).single();
+        if (upd) { state.profile = upd; state.profileCache.set(upd.id, upd); }
+      }
+    } else { state.profile = null; state.isAdmin = false; }
+    renderAccountBar();
+    loadNotifications();
+    subscribeNotifications();
+  }
+  function renderAccountBar() {
+    const p = getActiveProfile(), av = resolveAvatar(p), fr = resolveFrame(p), tl = resolveTitle(p);
+    document.getElementById("acctInitial").innerHTML = av.img ? `<img src="${esc(av.img)}" alt="">` : esc(av.letter);
+    acctBtn.style.background = av.bg || ""; acctBtn.style.color = av.bg ? "#fbf7f0" : "";
+    const mf = document.getElementById("acctMiniFrame");
+    if (fr) { mf.src = fr; mf.hidden = false; } else mf.hidden = true;
+    const big = document.getElementById("acctAvatar");
+    big.innerHTML = av.img ? `<img src="${esc(av.img)}" alt="">` : esc(av.letter);
+    big.style.background = av.bg || ""; big.style.color = av.bg ? "#fbf7f0" : "";
+    const bf = document.getElementById("acctAvatarFrame");
+    if (fr) { bf.src = fr; bf.hidden = false; } else bf.hidden = true;
+    document.getElementById("acctName").textContent = p.display_name || "زائرة";
+    document.getElementById("acctRoleBadge").textContent = state.isAdmin ? "مديرة" : (state.user ? "عضوة" : "زائرة");
+    document.getElementById("acctTitleSlot").innerHTML = renderTitleHtml(tl);
     document.getElementById("acctId").textContent = p.member_code || "#0000";
-    const rb = document.getElementById("acctRoleBadge");
-    rb.textContent = badge; rb.className = "acct-badge" + (isAdmin ? " admin" : (isMember ? " member" : ""));
-    document.getElementById("acctTitleSlot").innerHTML = renderTitleHtml(resolveTitle(p));
-    applyAvatarToEl(document.getElementById("acctAvatar"), p);
-    const frameUrl = resolveFrame(p);
-    const af = document.getElementById("acctAvatarFrame"), mf = document.getElementById("acctMiniFrame");
-    if (frameUrl) { af.src = frameUrl; af.hidden = false; mf.src = frameUrl; mf.hidden = false; }
-    else { af.hidden = true; mf.hidden = true; }
-    document.getElementById("acctFavs").textContent = favs.length.toLocaleString("ar");
-    document.getElementById("acctVisits").textContent = (p.visits || localGuest.visits || 1).toLocaleString("ar");
-    document.getElementById("acctSince").textContent = safeDate(p.created_at || localGuest.since) || "اليوم";
-    document.getElementById("openAdminBtn").hidden = !isAdmin;
-    document.getElementById("openAuthBtn").hidden = isMember;
-    document.getElementById("logoutBtn").hidden = !isMember;
-    document.getElementById("acctNote").textContent = isMember
-      ? (isAdmin ? "أنتِ مسجّلة كمديرة للأرشيف — لوحة التحكم مفعّلة" : "حسابكِ مرتبط ومزامَن عبر السحابة")
-      : "سجّلي دخولكِ لحفظ بروفايلكِ عبر جميع أجهزتكِ";
-    acctBtn.setAttribute("aria-label", `حساب ${displayName}`);
-  };
-  const setAcctOpen = open => { acctPanel.hidden = !open; acctBtn.setAttribute("aria-expanded", String(open)); };
-  acctBtn.addEventListener("click", e => { e.stopPropagation(); setNotifOpen(false); setAcctOpen(acctPanel.hidden); });
-  document.addEventListener("click", e => { if (!acctPanel.hidden && !e.target.closest(".account")) setAcctOpen(false); });
-
-  const notifBtn = document.getElementById("notifBtn"), notifPanel = document.getElementById("notifPanel"), notifBadge = document.getElementById("notifBadge"), notifList = document.getElementById("notifList");
-  let notifications = [];
-  const setNotifOpen = open => { notifPanel.hidden = !open; notifBtn.setAttribute("aria-expanded", String(open)); };
-  notifBtn.addEventListener("click", e => { e.stopPropagation(); setAcctOpen(false); setNotifOpen(notifPanel.hidden); });
-  document.addEventListener("click", e => { if (!notifPanel.hidden && !e.target.closest(".notif-wrap")) setNotifOpen(false); });
-  const renderNotifications = () => {
-    if (!state.user) { notifBadge.hidden = true; notifList.innerHTML = `<p class="notif-empty">سجّلي دخولكِ لمتابعة إشعاراتكِ</p>`; return; }
-    const unread = notifications.filter(n => !n.is_read).length;
-    notifBadge.hidden = unread === 0; notifBadge.textContent = unread > 99 ? "99+" : unread.toLocaleString("ar");
-    if (!notifications.length) { notifList.innerHTML = `<p class="notif-empty">لا توجد إشعارات بعد</p>`; return; }
-    notifList.innerHTML = notifications.map(n => `<button type="button" class="notif-item ${n.is_read ? "" : "unread"}" data-nid="${esc(n.id)}" data-target="${esc(n.target_key || "")}"><div>${esc(n.message)}</div><small>${relTime(n.created_at)}</small></button>`).join("");
-  };
-  const loadNotifications = async () => {
-    if (!db || !state.user) { notifications = []; renderNotifications(); return; }
-    const { data } = await db.from("notifications").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false }).limit(30);
-    notifications = data || []; renderNotifications();
-  };
-  notifList.addEventListener("click", async e => {
-    const item = e.target.closest(".notif-item"); if (!item || !db || !state.user) return;
-    const nid = item.dataset.nid, target = item.dataset.target;
-    await db.from("notifications").update({ is_read: true }).eq("id", nid).eq("user_id", state.user.id);
-    notifications = notifications.map(n => n.id === nid ? { ...n, is_read: true } : n);
-    renderNotifications(); setNotifOpen(false);
-    if (target && byId[target]) openWin(target);
-  });
-  document.getElementById("notifReadAll").addEventListener("click", async () => {
-    if (!db || !state.user) return;
-    await db.from("notifications").update({ is_read: true }).eq("user_id", state.user.id).eq("is_read", false);
-    notifications = notifications.map(n => ({ ...n, is_read: true })); renderNotifications();
-  });
-  const pushNotification = async (userId, actorId, type, message, targetKey = "") => {
-    if (!db || !userId || userId === actorId) return;
-    try { await db.from("notifications").insert({ user_id: userId, actor_id: actorId || null, type, message, target_key: targetKey }); } catch (e) {}
-  };
-
-  let authMode = "login";
-  const openAuthWin = (mode = "login") => { authMode = mode; setAcctOpen(false); renderAuthWin(); if (!authWin.open) authWin.showModal(); syncBodyLock(); };
-  const renderAuthWin = () => {
-    const isLogin = authMode === "login";
-    document.getElementById("authWinTitle").textContent = isLogin ? "تسجيل الدخول" : "إنشاء حساب جديد";
-    document.getElementById("authWinBody").innerHTML = !ready
-      ? `<div class="auth-card"><p class="muted">إعدادات Supabase غير مكتملة.</p></div>`
-      : `<div class="auth-card">
-          <div class="auth-tabs"><button type="button" class="${isLogin ? "active" : ""}" data-amode="login">تسجيل الدخول</button><button type="button" class="${!isLogin ? "active" : ""}" data-amode="signup">إنشاء حساب</button></div>
-          <form id="authForm" class="profile-form">
-            ${!isLogin ? `<label>الاسم المستعار<input type="text" name="display_name" required maxlength="40" placeholder="مثال: روز"></label>` : ""}
-            <label>البريد الإلكتروني<input type="email" name="email" required autocomplete="email" placeholder="name@example.com"></label>
-            <label>كلمة المرور<input type="password" name="password" required minlength="6" autocomplete="${isLogin ? "current-password" : "new-password"}" placeholder="6 أحرف على الأقل"></label>
-            <button type="submit" class="btn-primary full">${isLogin ? "دخول" : "إنشاء الحساب"}</button>
-          </form>
-          <p class="auth-msg" id="authMsg"></p>
-        </div>`;
-    document.querySelectorAll("[data-amode]").forEach(b => b.addEventListener("click", () => { authMode = b.dataset.amode; renderAuthWin(); }));
-    document.getElementById("authForm")?.addEventListener("submit", async e => {
-      e.preventDefault();
-      const fd = new FormData(e.currentTarget), email = String(fd.get("email") || "").trim(), password = String(fd.get("password") || ""), displayName = String(fd.get("display_name") || "").trim();
-      const msg = document.getElementById("authMsg"), btn = e.currentTarget.querySelector("button[type=submit]");
-      btn.disabled = true; msg.textContent = "جاري المعالجة…";
-      try {
-        if (authMode === "login") {
-          const { error } = await db.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          toast("تم تسجيل الدخول بنجاح", "ok"); authWin.close(); syncBodyLock();
-        } else {
-          const { data, error } = await db.auth.signUp({ email, password, options: { data: { display_name: displayName || email.split("@")[0] } } });
-          if (error) throw error;
-          if (data.session) { toast("تم إنشاء الحساب وتسجيل الدخول", "ok"); authWin.close(); syncBodyLock(); }
-          else { msg.textContent = "تم إرسال رابط التأكيد إلى بريدكِ الإلكتروني."; }
-        }
-      } catch (err) { msg.textContent = err.message || "حدث خطأ أثناء العملية"; }
-      finally { btn.disabled = false; }
-    });
-  };
-  document.getElementById("openAuthBtn").addEventListener("click", () => openAuthWin("login"));
-  document.getElementById("authWinClose").addEventListener("click", () => { authWin.close(); syncBodyLock(); });
-  document.getElementById("logoutBtn").addEventListener("click", async () => {
-    if (!db) return;
-    await db.auth.signOut(); setAcctOpen(false); toast("تم تسجيل الخروج");
-  });
-
-  const fetchProfilesMap = async ids => {
-    const unique = [...new Set((ids || []).filter(Boolean))];
-    const missing = unique.filter(id => !state.profileCache.has(id));
-    if (missing.length && db) {
-      const { data } = await db.from("profiles").select("*").in("id", missing);
-      (data || []).forEach(p => state.profileCache.set(p.id, p));
-    }
-    return Object.fromEntries(unique.map(id => [id, state.profileCache.get(id)]));
-  };
-  const renderProfileCard = (p, opts = {}) => {
-    const isOwn = Boolean(opts.isOwn), name = (p.display_name || "زائرة").trim() || "زائرة", av = resolveAvatar(p), frame = resolveFrame(p), title = resolveTitle(p);
-    const favChars = (p.favorite_chars || []).map(id => allChars().find(c => c.id === id)?.name).filter(Boolean);
-    const badge = p.role === "admin" ? "مديرة" : (p.id === "local" ? "زائرة" : "عضوة");
-    const badgeCls = p.role === "admin" ? "admin" : (p.id === "local" ? "guest" : "member");
-    return `<div class="profile-card">
-      <div class="profile-banner" style="background:linear-gradient(135deg, ${esc(safeHex(title?.accent_color || "#b08a6e"))}33, transparent)"></div>
-      <div class="profile-main">
-        <div class="profile-avatar-wrap"><div class="profile-avatar" style="${av.bg ? `background:${esc(safeHex(av.bg))};color:#fbf7f0` : ""}">${av.img ? `<img src="${esc(av.img)}" alt="">` : esc(av.letter)}</div>${frame ? `<img class="avatar-frame" src="${esc(frame)}" alt="">` : ""}</div>
-        <div class="profile-ident">
-          <div class="profile-name-row"><h3>${esc(name)}</h3><span class="acct-badge ${badgeCls}">${badge}</span><span class="member-code" dir="ltr">${esc(p.member_code || "#0000")}</span></div>
-          <div class="profile-title-row">${renderTitleHtml(title)}</div>
-          <p class="profile-bio">${esc(p.bio || "لم تُضف نبذة تعريفية بعد.")}</p>
-        </div>
-        ${isOwn ? `<button type="button" class="btn-soft" id="switchToEditBtn">تعديل البروفايل</button>` : ""}
-      </div>
-      <div class="profile-meta-grid">
-        <div><small>الشخصيات المفضلة</small><strong>${favChars.length ? esc(favChars.join(" • ")) : "لم تُحدّد بعد"}</strong></div>
-        <div><small>تاريخ الانضمام</small><strong>${esc(safeDate(p.created_at) || "اليوم")}</strong></div>
-      </div>
+    document.getElementById("acctVisits").textContent = (p.visits_count || 1).toLocaleString("ar");
+    document.getElementById("acctFavs").textContent = (store.get("favs", []) || []).length.toLocaleString("ar");
+    document.getElementById("acctSince").textContent = new Date(p.created_at || Date.now()).toLocaleDateString("ar", { day:"numeric", month:"long" });
+    acctBtn.setAttribute("aria-label", "حساب الزائرة: " + (p.display_name || "زائرة"));
+    document.getElementById("openAdminBtn").hidden = !state.isAdmin;
+    document.getElementById("openAuthBtn").hidden = Boolean(state.user);
+    document.getElementById("logoutBtn").hidden = !state.user;
+    document.getElementById("acctNote").textContent = state.user ? "بروفايلكِ محفوظ سحابيًا ومتاح من جميع أجهزتكِ" : "سجّلي دخولكِ لحفظ تخصيصاتكِ وتفعيل الإشعارات";
+  }
+  const renderProfileCardHtml = p => {
+    const av = resolveAvatar(p), fr = resolveFrame(p), tl = resolveTitle(p), chars = allChars();
+    const chips = (p.favorite_chars || []).map(cid => {
+      const ch = chars.find(x => x.id === cid);
+      return ch ? `<span class="char-chip" style="--c:${esc(DORMS[ch.dorm]?.color || "#b08a6e")}"><span class="char-chip-dot"></span>${esc(ch.name)}</span>` : "";
+    }).filter(Boolean).join("");
+    return `<div class="profile-card-view">
+      <span class="profile-avatar-shell">
+        <span class="profile-big-avatar" style="${av.bg ? `background:${esc(safeHex(av.bg))};color:#fbf7f0` : ""}">${av.img ? `<img src="${esc(av.img)}" alt="">` : esc(av.letter)}</span>
+        ${fr ? `<img class="avatar-frame" src="${esc(fr)}" alt="">` : ""}
+      </span>
+      <h3>${esc(p.display_name || "زائرة")}</h3>
+      <small style="color:var(--muted)" dir="ltr">${esc(p.member_code || "#0000")}</small>
+      ${renderTitleHtml(tl)}
+      <p class="profile-card-bio">${p.bio ? esc(p.bio) : "لم تضف نبذة شخصية بعد."}</p>
+      ${chips ? `<div class="profile-fav-chars">${chips}</div>` : ""}
+      <dl class="acct-stats" style="width:100%;max-width:340px;margin-top:8px">
+        <div><dt>الزيارات</dt><dd>${(p.visits_count || 1).toLocaleString("ar")}</dd></div>
+        <div><dt>الشخصيات</dt><dd>${(p.favorite_chars || []).length.toLocaleString("ar")}</dd></div>
+        <div><dt>الانضمام</dt><dd>${new Date(p.created_at || Date.now()).toLocaleDateString("ar", { day:"numeric", month:"short" })}</dd></div>
+      </dl>
     </div>`;
   };
-  const openProfileModal = async (userId, editMode = false) => {
-    setAcctOpen(false);
-    const isSelf = !userId || (state.user && userId === state.user.id);
-    let profile = isSelf ? getActiveProfile() : state.profileCache.get(userId);
-    if (!profile && db && userId) { const { data } = await db.from("profiles").select("*").eq("id", userId).maybeSingle(); if (data) { profile = data; state.profileCache.set(userId, data); } }
-    if (!profile) { toast("تعذّر العثور على البروفايل", "err"); return; }
-    document.getElementById("profileWinTitle").textContent = editMode ? "تعديل البروفايل" : `بروفايل ${profile.display_name || "زائرة"}`;
-    const body = document.getElementById("profileWinBody");
-    if (!editMode) {
-      body.innerHTML = renderProfileCard(profile, { isOwn: isSelf });
-      body.querySelector("#switchToEditBtn")?.addEventListener("click", () => openProfileModal(userId, true));
-    } else {
-      const chars = allChars(), selectedFavs = new Set(profile.favorite_chars || []);
-      const avatars = state.cosmetics.filter(c => c.kind === "avatar" && c.is_active !== false), frames = state.cosmetics.filter(c => c.kind === "frame" && c.is_active !== false), titles = state.cosmetics.filter(c => c.kind === "title" && c.is_active !== false);
-      body.innerHTML = `<form id="profileEditForm" class="profile-form">
-        <label>الاسم المستعار<input type="text" name="display_name" maxlength="40" required value="${esc(profile.display_name || "")}"></label>
-        <label>نبذة تعريفية<textarea name="bio" rows="3" maxlength="240" placeholder="اكتبي نبذة قصيرة عنكِ...">${esc(profile.bio || "")}</textarea></label>
-        <div class="field-group"><span class="field-label">الشخصيات المفضلة (حتى 5)</span><div class="char-picker">${chars.map(c => `<button type="button" class="char-chip ${selectedFavs.has(c.id) ? "active" : ""}" data-cid="${esc(c.id)}">${esc(c.name)}</button>`).join("")}</div></div>
-        <div class="field-group"><span class="field-label">إطار الصورة</span><div class="cos-picker"><button type="button" class="cos-chip ${!profile.frame_id ? "active" : ""}" data-cos-kind="frame" data-cos-id="">بدون إطار</button>${frames.map(f => `<button type="button" class="cos-chip ${profile.frame_id === f.id ? "active" : ""}" data-cos-kind="frame" data-cos-id="${esc(f.id)}">${f.image_url ? `<img src="${esc(normalizeDriveUrl(f.image_url))}" alt="">` : ""}<span>${esc(f.name)}</span></button>`).join("")}</div></div>
-        <div class="field-group"><span class="field-label">اللقب</span><div class="cos-picker"><button type="button" class="cos-chip ${!profile.title_id ? "active" : ""}" data-cos-kind="title" data-cos-id="">بدون لقب</button>${titles.map(t => `<button type="button" class="cos-chip ${profile.title_id === t.id ? "active" : ""}" data-cos-kind="title" data-cos-id="${esc(t.id)}">${esc(t.text_label || t.name)}</button>`).join("")}</div></div>
-        ${state.user ? `<div class="field-group"><span class="field-label">صورة رمزية من المتجر</span><div class="cos-picker"><button type="button" class="cos-chip ${!profile.avatar_id ? "active" : ""}" data-cos-kind="avatar" data-cos-id="">افتراضي</button>${avatars.map(a => `<button type="button" class="cos-chip ${profile.avatar_id === a.id ? "active" : ""}" data-cos-kind="avatar" data-cos-id="${esc(a.id)}">${a.image_url ? `<img src="${esc(normalizeDriveUrl(a.image_url))}" alt="">` : ""}<span>${esc(a.name)}</span></button>`).join("")}</div></div>
-        <label>أو رابط صورة رمزية مخصصة (يدعم Google Drive)<input type="url" name="custom_avatar_url" value="${esc(profile.custom_avatar_url || "")}" placeholder="https://..."></label>
-        <div class="upload-row"><input type="file" id="avatarUploadFile" accept="image/*"><button type="button" class="btn-soft" id="avatarUploadBtn">رفع صورة</button></div>` : ""}
-        <div class="form-actions"><button type="submit" class="btn-primary">حفظ التغييرات</button><button type="button" class="btn-soft" id="cancelEditProfileBtn">إلغاء</button></div>
-      </form>`;
-      let chosenFrame = profile.frame_id || null, chosenTitle = profile.title_id || null, chosenAvatarCos = profile.avatar_id || null;
-      body.querySelectorAll(".char-chip").forEach(ch => ch.addEventListener("click", () => {
-        const id = ch.dataset.cid;
-        if (selectedFavs.has(id)) selectedFavs.delete(id);
-        else { if (selectedFavs.size >= 5) { toast("يمكنكِ اختيار 5 شخصيات كحد أقصى", "err"); return; } selectedFavs.add(id); }
-        ch.classList.toggle("active");
-      }));
-      body.querySelectorAll(".cos-chip").forEach(btn => btn.addEventListener("click", () => {
-        const kind = btn.dataset.cosKind, val = btn.dataset.cosId || null;
-        body.querySelectorAll(`.cos-chip[data-cos-kind="${kind}"]`).forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        if (kind === "frame") chosenFrame = val;
-        if (kind === "title") chosenTitle = val;
-        if (kind === "avatar") chosenAvatarCos = val;
-      }));
-      body.querySelector("#avatarUploadBtn")?.addEventListener("click", async () => {
-        const fi = body.querySelector("#avatarUploadFile"); if (!fi?.files?.[0]) { toast("اختاري صورة أولًا", "err"); return; }
-        try { const url = await uploadMedia(fi.files[0], `avatars/${state.user.id}`); body.querySelector('input[name="custom_avatar_url"]').value = url; toast("تم رفع الصورة", "ok"); }
-        catch (err) { toast(err.message || "فشل الرفع", "err"); }
-      });
-      body.querySelector("#cancelEditProfileBtn").addEventListener("click", () => openProfileModal(userId, false));
-      body.querySelector("#profileEditForm").addEventListener("submit", async e => {
-        e.preventDefault();
-        const fd = new FormData(e.currentTarget), displayName = String(fd.get("display_name") || "").trim() || "زائرة", bio = String(fd.get("bio") || "").trim(), favArr = [...selectedFavs];
-        if (!state.user) {
-          localGuest.nick = displayName; localGuest.bio = bio; localGuest.favorite_chars = favArr; localGuest.avatar = favArr[0] || "";
-          store.set("guest", localGuest); syncAccountUI(); toast("تم حفظ بروفايل الزائرة محليًا", "ok"); openProfileModal(null, false); return;
-        }
-        const customUrl = String(fd.get("custom_avatar_url") || "").trim();
-        const payload = { display_name: displayName, bio, favorite_chars: favArr, avatar: favArr[0] || "", frame_id: chosenFrame, title_id: chosenTitle, avatar_id: chosenAvatarCos, custom_avatar_url: customUrl };
-        const { data, error } = await db.from("profiles").update(payload).eq("id", state.user.id).select().single();
-        if (error) { toast(error.message || "تعذّر الحفظ", "err"); return; }
-        state.profile = data; state.profileCache.set(state.user.id, data); syncAccountUI(); toast("تم حفظ البروفايل", "ok"); openProfileModal(state.user.id, false);
-      });
-    }
-    if (!profileWin.open) profileWin.showModal(); syncBodyLock();
-  };
-  document.getElementById("openMyProfileBtn").addEventListener("click", () => openProfileModal(state.user?.id || null, false));
-  document.getElementById("openEditProfileBtn").addEventListener("click", () => openProfileModal(state.user?.id || null, true));
-  document.getElementById("profileWinClose").addEventListener("click", () => { profileWin.close(); syncBodyLock(); });
-
-  const renderCommentsSection = async (targetType, targetKey, titleText = "التعليقات") => {
-    const zone = document.getElementById("winComments"); if (!zone) return;
-    zone.innerHTML = `<div class="comments-head"><h3>${esc(titleText)}</h3><span class="comments-count" id="cmtCount">…</span></div><div id="cmtComposer"></div><div class="comments-list" id="cmtList"><p class="muted">جاري تحميل التعليقات…</p></div>`;
-    const comp = document.getElementById("cmtComposer");
-    if (!ready) comp.innerHTML = `<p class="muted">التعليقات غير مفعّلة حاليًا.</p>`;
-    else if (!state.user) comp.innerHTML = `<div class="cmt-login-prompt"><span>سجّلي دخولكِ للمشاركة في التعليقات والردود</span><button type="button" class="btn-soft" id="cmtLoginBtn">تسجيل الدخول</button></div>`;
-    else comp.innerHTML = `<form class="cmt-form" id="cmtForm"><textarea name="body" rows="2" maxlength="1000" required placeholder="اكتبي تعليقكِ هنا..."></textarea><button type="submit" class="btn-primary">نشر</button></form>`;
-    document.getElementById("cmtLoginBtn")?.addEventListener("click", () => openAuthWin("login"));
-    let comments = [], reactions = [], profiles = {};
-    const reloadComments = async () => {
-      if (!db) return;
-      const { data: cmts } = await db.from("comments").select("*").eq("target_type", targetType).eq("target_key", targetKey).order("created_at", { ascending: true });
-      comments = cmts || [];
-      const ids = comments.map(c => c.user_id);
-      if (comments.length) { const { data: rx } = await db.from("comment_reactions").select("*").in("comment_id", comments.map(c => c.id)); reactions = rx || []; }
-      else reactions = [];
-      profiles = await fetchProfilesMap(ids);
-      document.getElementById("cmtCount").textContent = `${comments.length.toLocaleString("ar")} تعليق`;
-      const list = document.getElementById("cmtList"), byParent = new Map();
-      comments.forEach(c => { const k = c.parent_id || "__root__"; if (!byParent.has(k)) byParent.set(k, []); byParent.get(k).push(c); });
-      const renderNode = (c, depth = 0) => {
-        const p = profiles[c.user_id] || { id:c.user_id, display_name:"عضوة", member_code:"#0000" };
-        const rxRows = reactions.filter(r => r.comment_id === c.id), likes = rxRows.filter(r => r.kind === "like").length, hearts = rxRows.filter(r => r.kind === "heart").length;
-        const myLike = state.user && rxRows.some(r => r.user_id === state.user.id && r.kind === "like"), myHeart = state.user && rxRows.some(r => r.user_id === state.user.id && r.kind === "heart");
-        const canMod = state.user && (state.user.id === c.user_id || state.isAdmin), replies = byParent.get(c.id) || [];
-        return `<article class="cmt-item ${depth ? "is-reply" : ""}" data-cid="${esc(c.id)}">
-          <div class="cmt-head"><button type="button" class="cmt-author" data-uid="${esc(c.user_id)}">${renderMiniAvatar(p)}<span>${esc(p.display_name || "عضوة")}</span>${renderTitleHtml(resolveTitle(p))}</button><time>${esc(relTime(c.created_at))}</time></div>
-          <p class="cmt-body">${esc(c.body)}</p>
-          <div class="cmt-actions">
-            <button type="button" class="rx-btn ${myLike ? "active" : ""}" data-rx="like">إعجاب ${likes ? likes.toLocaleString("ar") : ""}</button>
-            <button type="button" class="rx-btn ${myHeart ? "active" : ""}" data-rx="heart">قلب ${hearts ? hearts.toLocaleString("ar") : ""}</button>
-            ${state.user ? `<button type="button" class="link-btn reply-btn">رد</button>` : ""}
-            ${canMod ? `<button type="button" class="link-btn danger del-cmt-btn">حذف</button>` : ""}
+  async function openProfile(userId = null, startEdit = false) {
+    acctPanel.hidden = true; acctBtn.setAttribute("aria-expanded", "false");
+    const target = (!userId || userId === "local" || (state.user && userId === state.user.id)) ? getActiveProfile() : await fetchProfile(userId);
+    if (!target) { toast("تعذّر العثور على هذا البروفايل", "err"); return; }
+    const isOwn = target.id === "local" || (state.user && target.id === state.user.id);
+    if (startEdit && isOwn) renderProfileEditor(target); else renderProfileViewer(target, isOwn);
+    if (!profileWin.open) profileWin.showModal();
+    syncBodyLock();
+  }
+  function renderProfileViewer(p, isOwn) {
+    document.getElementById("profileWinTitle").textContent = "بروفايل " + (p.display_name || "زائرة");
+    document.getElementById("profileWinBody").innerHTML = `${renderProfileCardHtml(p)}<div style="display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap">${isOwn ? `<button type="button" class="btn-primary" id="pvEditBtn">تعديل بروفايلي</button>` : ""}<button type="button" class="btn-soft" id="pvDoneBtn">إغلاق</button></div>`;
+    document.getElementById("pvEditBtn")?.addEventListener("click", () => renderProfileEditor(p));
+    document.getElementById("pvDoneBtn").onclick = () => profileWin.close();
+  }
+function renderProfileEditor(orig) {
+    document.getElementById("profileWinTitle").textContent = "تعديل البروفايل (مع معاينة مباشرة)";
+    const draft = { ...orig, favorite_chars:[...(orig.favorite_chars || [])] }, chars = allChars();
+    const avatars = state.cosmetics.filter(c => c.type === "avatar" && c.is_active);
+    const frames = state.cosmetics.filter(c => c.type === "frame" && c.is_active);
+    const titles = state.cosmetics.filter(c => c.type === "title" && c.is_active);
+    document.getElementById("profileWinBody").innerHTML = `
+      ${!state.user ? `<div class="notice-box">أنتِ تتصفحين كزائرة مؤقتة. <button type="button" class="link-btn" id="edGoAuth">سجّلي دخولكِ الآن</button> لحفظ بروفايلكِ والإطارات والألقاب عبر جميع أجهزتكِ.</div>` : ""}
+      <div class="profile-editor">
+        <div class="profile-editor-form">
+          <div class="field"><label for="pfName">الاسم المستعار</label><input id="pfName" type="text" maxlength="30" value="${esc(draft.display_name || "")}" placeholder="اكتبي اسمًا يناديكِ به الأرشيف..."></div>
+          <div class="field"><label for="pfBio">النبذة الشخصية</label><textarea id="pfBio" maxlength="300" placeholder="عرّفي بنفسكِ وبشخصياتكِ أو مهجعكِ المفضل...">${esc(draft.bio || "")}</textarea></div>
+          <div class="field"><label>الصورة الرمزية (الأفاتار)</label>
+            ${avatars.length ? `<div class="picker-grid" id="pfAvatarCos"><button type="button" class="picker-item ${!draft.avatar_id ? "selected" : ""}" data-av=""><span>افتراضي</span></button>${avatars.map(a => `<button type="button" class="picker-item ${draft.avatar_id === a.id ? "selected" : ""}" data-av="${esc(a.id)}"><img src="${esc(normalizeDriveUrl(a.image_url))}" alt=""><span>${esc(a.name)}</span></button>`).join("")}</div>` : ""}
+            <small style="color:var(--muted)">أو اختاري ميدالية شخصية:</small>
+            <div class="picker-grid" id="pfAvatarChar"><button type="button" class="picker-item ${!draft.avatar_char ? "selected" : ""}" data-ac=""><span>بدون</span></button>${chars.map(c => `<button type="button" class="picker-item ${draft.avatar_char === c.id ? "selected" : ""}" data-ac="${esc(c.id)}">${c.avatar_url ? `<img src="${esc(normalizeDriveUrl(c.avatar_url))}" alt="">` : `<span class="dot-char" style="--c:${esc(DORMS[c.dorm]?.color || "#b08a6e")}">${esc([...c.name][0])}</span>`}<span>${esc(c.name)}</span></button>`).join("")}</div>
           </div>
-          <div class="reply-slot"></div>
-          ${replies.length ? `<div class="cmt-replies">${replies.map(r => renderNode(r, depth + 1)).join("")}</div>` : ""}
-        </article>`;
+          <div class="field"><label>الإطار</label><div class="picker-grid" id="pfFrames"><button type="button" class="picker-item ${!draft.frame_id ? "selected" : ""}" data-fr=""><span>بدون إطار</span></button>${frames.map(f => `<button type="button" class="picker-item ${draft.frame_id === f.id ? "selected" : ""}" data-fr="${esc(f.id)}"><img src="${esc(normalizeDriveUrl(f.image_url))}" alt=""><span>${esc(f.name)}</span></button>`).join("")}</div>${!frames.length ? `<small style="color:var(--muted)">ستظهر الإطارات فور إضافتها من لوحة تحكم المديرة.</small>` : ""}</div>
+          <div class="field"><label>اللقب (صور)</label><div class="title-picker-list" id="pfTitles"><button type="button" class="title-picker-item ${!draft.title_id ? "selected" : ""}" data-tl="">بدون لقب</button>${titles.map(tl => `<button type="button" class="title-picker-item ${draft.title_id === tl.id ? "selected" : ""}" data-tl="${esc(tl.id)}">${renderTitleHtml(tl)}</button>`).join("")}</div>${!titles.length ? `<small style="color:var(--muted)">ستظهر صور الألقاب فور إضافتها من لوحة تحكم المديرة.</small>` : ""}</div>
+          <div class="field"><label>شخصياتكِ المفضلة</label><div class="picker-grid" id="pfFavChars">${chars.map(c => `<button type="button" class="picker-item ${draft.favorite_chars.includes(c.id) ? "selected" : ""}" data-fc="${esc(c.id)}"><span class="dot-char" style="--c:${esc(DORMS[c.dorm]?.color || "#b08a6e")}">${esc([...c.name][0])}</span><span>${esc(c.name)}</span></button>`).join("")}</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn-primary" id="pfSaveBtn">حفظ التعديلات</button><button type="button" class="btn-soft" id="pfCancelBtn">إلغاء</button></div>
+        </div>
+        <div class="profile-preview-sticky"><div style="font-size:.82rem;color:var(--muted);margin-bottom:6px;text-align:center;font-weight:700">معاينة مباشرة قبل الحفظ</div><div id="pfLivePreview">${renderProfileCardHtml(draft)}</div></div>
+      </div>`;
+    const refresh = () => document.getElementById("pfLivePreview").innerHTML = renderProfileCardHtml(draft);
+    document.getElementById("edGoAuth")?.addEventListener("click", () => { profileWin.close(); openAuth("login"); });
+    document.getElementById("pfName").oninput = e => { draft.display_name = e.target.value.slice(0, 30); refresh(); };
+    document.getElementById("pfBio").oninput = e => { draft.bio = e.target.value.slice(0, 300); refresh(); };
+    const bindPick = (id, attr, key, isNull) => {
+      const el = document.getElementById(id); if (!el) return;
+      el.onclick = e => {
+        const b = e.target.closest(`[data-${attr}]`); if (!b) return;
+        draft[key] = b.dataset[attr] || (isNull ? null : "");
+        el.querySelectorAll(`[data-${attr}]`).forEach(x => x.classList.toggle("selected", x === b));
+        refresh();
       };
-      const roots = byParent.get("__root__") || [];
-      list.innerHTML = roots.length ? roots.map(r => renderNode(r, 0)).join("") : `<p class="muted">لا توجد تعليقات بعد. كوني أول من يعلّق.</p>`;
-      list.querySelectorAll(".cmt-author").forEach(b => b.addEventListener("click", () => openProfileModal(b.dataset.uid, false)));
-      list.querySelectorAll(".rx-btn").forEach(b => b.addEventListener("click", async () => {
-        if (!state.user) { openAuthWin("login"); return; }
-        const cid = b.closest(".cmt-item").dataset.cid, kind = b.dataset.rx, existing = reactions.find(r => r.comment_id === cid && r.user_id === state.user.id && r.kind === kind);
-        if (existing) await db.from("comment_reactions").delete().eq("id", existing.id);
-        else { await db.from("comment_reactions").insert({ comment_id: cid, user_id: state.user.id, kind }); const owner = comments.find(c => c.id === cid)?.user_id; pushNotification(owner, state.user.id, kind, `تفاعل ${state.profile?.display_name || "عضوة"} مع تعليقكِ`, targetKey); }
-        reloadComments();
-      }));
-      list.querySelectorAll(".reply-btn").forEach(b => b.addEventListener("click", () => {
-        const item = b.closest(".cmt-item"), cid = item.dataset.cid, slot = item.querySelector(".reply-slot");
-        if (slot.innerHTML) { slot.innerHTML = ""; return; }
-        slot.innerHTML = `<form class="cmt-form reply-form"><textarea name="body" rows="2" maxlength="1000" required placeholder="اكتبي ردكِ..."></textarea><button type="submit" class="btn-primary">رد</button></form>`;
-        slot.querySelector("form").addEventListener("submit", async ev => {
-          ev.preventDefault();
-          const body = String(new FormData(ev.currentTarget).get("body") || "").trim(); if (!body) return;
-          const { error } = await db.from("comments").insert({ target_type: targetType, target_key: targetKey, parent_id: cid, user_id: state.user.id, body });
-          if (error) { toast(error.message, "err"); return; }
-          const owner = comments.find(c => c.id === cid)?.user_id; pushNotification(owner, state.user.id, "reply", `ردّت ${state.profile?.display_name || "عضوة"} على تعليقكِ`, targetKey);
-          toast("تم نشر الرد", "ok"); reloadComments();
-        });
-      }));
-      list.querySelectorAll(".del-cmt-btn").forEach(b => b.addEventListener("click", async () => {
-        const cid = b.closest(".cmt-item").dataset.cid;
-        const { error } = await db.from("comments").delete().eq("id", cid);
-        if (error) { toast(error.message, "err"); return; }
-        toast("تم حذف التعليق"); reloadComments();
-      }));
     };
-    document.getElementById("cmtForm")?.addEventListener("submit", async e => {
-      e.preventDefault();
-      const body = String(new FormData(e.currentTarget).get("body") || "").trim(); if (!body) return;
-      const { error } = await db.from("comments").insert({ target_type: targetType, target_key: targetKey, user_id: state.user.id, body });
-      if (error) { toast(error.message, "err"); return; }
-      e.currentTarget.reset(); toast("تم نشر التعليق", "ok"); reloadComments();
-    });
-    await reloadComments();
+    bindPick("pfAvatarCos", "av", "avatar_id", true);
+    bindPick("pfAvatarChar", "ac", "avatar_char", false);
+    bindPick("pfFrames", "fr", "frame_id", true);
+    bindPick("pfTitles", "tl", "title_id", true);
+    document.getElementById("pfFavChars").onclick = e => {
+      const b = e.target.closest("[data-fc]"); if (!b) return;
+      const cid = b.dataset.fc;
+      draft.favorite_chars = draft.favorite_chars.includes(cid) ? draft.favorite_chars.filter(x => x !== cid) : [...draft.favorite_chars, cid];
+      b.classList.toggle("selected", draft.favorite_chars.includes(cid)); refresh();
+    };
+    document.getElementById("pfCancelBtn").onclick = () => renderProfileViewer(orig, true);
+    document.getElementById("pfSaveBtn").onclick = async () => {
+      const btn = document.getElementById("pfSaveBtn"); btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
+      try {
+        if (state.user) {
+          const { data, error } = await db.from("profiles").update({
+            display_name:(draft.display_name || "زائرة").trim() || "زائرة", bio:(draft.bio || "").trim(),
+            favorite_chars:draft.favorite_chars, avatar_char:draft.avatar_char || "",
+            avatar_id:draft.avatar_id || null, frame_id:draft.frame_id || null, title_id:draft.title_id || null
+          }).eq("id", state.user.id).select().single();
+          if (error) throw error;
+          state.profile = data; state.profileCache.set(data.id, data); renderAccountBar();
+          toast("تم حفظ بروفايلكِ بنجاح!", "ok"); renderProfileViewer(data, true);
+        } else {
+          localGuest.nick = (draft.display_name || "").trim(); localGuest.bio = (draft.bio || "").trim();
+          localGuest.avatar = draft.avatar_char || ""; localGuest.favorite_chars = draft.favorite_chars;
+          store.set("guest", localGuest); renderAccountBar();
+          toast("تم الحفظ محليًا في هذا المتصفح", "ok"); renderProfileViewer(getActiveProfile(), true);
+        }
+      } catch (err) { toast("تعذّر الحفظ: " + (err.message || err), "err"); }
+      finally { btn.disabled = false; btn.textContent = "حفظ التعديلات"; }
+    };
+  }
+  function openAuth(mode = "login") {
+    if (!ready) { toast("خدمة تسجيل الدخول غير متصلة حاليًا", "err"); return; }
+    acctPanel.hidden = true; acctBtn.setAttribute("aria-expanded", "false");
+    const render = m => {
+      document.getElementById("authWinTitle").textContent = m === "signup" ? "إنشاء حساب جديد" : "تسجيل الدخول";
+      document.getElementById("authWinBody").innerHTML = `<form class="auth-form" id="authForm">
+        ${m === "signup" ? `<div class="field"><label for="auName">الاسم المستعار</label><input id="auName" type="text" maxlength="30" required placeholder="مثال: ليان"></div>` : ""}
+        <div class="field"><label for="auEmail">البريد الإلكتروني</label><input id="auEmail" type="email" required placeholder="example@mail.com" dir="ltr"></div>
+        <div class="field"><label for="auPass">كلمة المرور</label><input id="auPass" type="password" minlength="6" required placeholder="6 أحرف على الأقل" dir="ltr"></div>
+        <button type="submit" class="btn-primary full" id="auSubmit">${m === "signup" ? "إنشاء الحساب" : "دخول"}</button>
+        <p style="margin:6px 0 0;text-align:center;font-size:.85rem;color:var(--muted)">${m === "signup" ? `لديكِ حساب بالفعل؟ <button type="button" class="link-btn" id="auSwitch">سجّلي دخولكِ</button>` : `جديدة هنا؟ <button type="button" class="link-btn" id="auSwitch">أنشئي حسابًا الآن</button>`}</p>
+      </form>`;
+      document.getElementById("auSwitch").onclick = () => render(m === "signup" ? "login" : "signup");
+      document.getElementById("authForm").onsubmit = async e => {
+        e.preventDefault();
+        const btn = document.getElementById("auSubmit"); btn.disabled = true;
+        const email = document.getElementById("auEmail").value.trim(), password = document.getElementById("auPass").value;
+        try {
+          if (m === "signup") {
+            const { data, error } = await db.auth.signUp({ email, password, options:{ data:{ display_name:document.getElementById("auName").value.trim() || "زائرة" } } });
+            if (error) throw error;
+            toast(data.session ? "أهلًا بكِ! تم إنشاء حسابكِ" : "تم التسجيل! تحققي من بريدكِ لتفعيل الحساب", "ok");
+          } else {
+            const { error } = await db.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            toast("أهلًا بعودتكِ!", "ok");
+          }
+          await refreshSession(); authWin.close();
+        } catch (err) { toast(err.message || "تعذّر إتمام العملية", "err"); }
+        finally { btn.disabled = false; }
+      };
+    };
+    render(mode);
+    if (!authWin.open) authWin.showModal();
+    syncBodyLock();
+  }
+
+  const notifBtn = document.getElementById("notifBtn"), notifPanel = document.getElementById("notifPanel");
+  const notifBadge = document.getElementById("notifBadge"), notifList = document.getElementById("notifList"), notifReadAll = document.getElementById("notifReadAll");
+  let notifItems = [], notifChannel = null;
+  const notifText = t => t === "comment_reply" ? "ردّت على تعليقكِ" : (t === "reply_reply" ? "ردّت على ردكِ السابق" : (t === "comment_like" ? "أُعجبت بتعليقكِ ♥" : "تفاعلت معكِ"));
+  function renderNotifications() {
+    if (!state.user) { notifBadge.hidden = true; notifReadAll.hidden = true; notifList.innerHTML = `<p class="notif-empty">سجّلي دخولكِ لمتابعة إشعاراتكِ وتفاعلاتكِ</p>`; return; }
+    const unread = notifItems.filter(x => !x.is_read).length;
+    notifBadge.textContent = unread > 99 ? "99+" : String(unread); notifBadge.hidden = unread === 0; notifReadAll.hidden = unread === 0;
+    notifList.innerHTML = notifItems.length ? notifItems.map(n => {
+      const actor = n.actor || { id:n.actor_id, display_name:"زائرة" };
+      return `<div class="notif-item ${n.is_read ? "" : "unread"}" data-nid="${esc(n.id)}" role="button" tabindex="0">
+        ${n.is_read ? "" : `<span class="notif-dot" aria-label="غير مقروء"></span>`}
+        <span data-open-actor="${esc(actor.id)}">${renderMiniAvatar(actor)}</span>
+        <div class="notif-item-body"><strong>${esc(actor.display_name || "زائرة")}</strong> ${notifText(n.type)}${n.excerpt ? `<span class="notif-item-excerpt">${esc(n.excerpt)}</span>` : ""}<span class="notif-item-time">${relTime(n.created_at)}</span></div>
+        ${n.is_read ? "" : `<button type="button" class="notif-mark-one" data-mark-one="${esc(n.id)}" title="تحديد كمقروء">✓</button>`}
+      </div>`;
+    }).join("") : `<p class="notif-empty">لا توجد إشعارات بعد ✨</p>`;
+  }
+  async function loadNotifications() {
+    if (!ready || !state.user) { notifItems = []; renderNotifications(); return; }
+    const { data, error } = await db.from("notifications").select("*, actor:profiles!notifications_actor_id_fkey(*)").eq("recipient_id", state.user.id).order("created_at", { ascending:false }).limit(40);
+    if (!error && data) { notifItems = data; renderNotifications(); }
+  }
+  function subscribeNotifications() {
+    if (notifChannel && db) { db.removeChannel(notifChannel); notifChannel = null; }
+    if (!ready || !state.user) return;
+    notifChannel = db.channel(`notif:${state.user.id}`).on("postgres_changes", { event:"INSERT", schema:"public", table:"notifications", filter:`recipient_id=eq.${state.user.id}` }, async () => {
+      await loadNotifications(); toast("وصلكِ إشعار جديد 🔔");
+    }).subscribe();
+  }
+  const markOneRead = async id => {
+    const it = notifItems.find(x => x.id === id); if (!it || it.is_read) return;
+    it.is_read = true; renderNotifications();
+    await db.from("notifications").update({ is_read:true }).eq("id", id);
+  };
+  notifReadAll.onclick = async () => {
+    if (!state.user) return;
+    notifItems.forEach(x => x.is_read = true); renderNotifications();
+    await db.from("notifications").update({ is_read:true }).eq("recipient_id", state.user.id).eq("is_read", false);
+  };
+  const activateNotifRow = async row => {
+    const n = notifItems.find(x => x.id === row.dataset.nid); if (!n) return;
+    await markOneRead(n.id); notifPanel.hidden = true; notifBtn.setAttribute("aria-expanded", "false"); jumpToNotification(n);
+  };
+  notifList.onclick = async e => {
+    const act = e.target.closest("[data-open-actor]");
+    if (act) { e.stopPropagation(); notifPanel.hidden = true; notifBtn.setAttribute("aria-expanded", "false"); openProfile(act.dataset.openActor, false); return; }
+    const mk = e.target.closest("[data-mark-one]");
+    if (mk) { e.stopPropagation(); await markOneRead(mk.dataset.markOne); return; }
+    const row = e.target.closest("[data-nid]"); if (row) activateNotifRow(row);
+  };
+  notifList.onkeydown = e => {
+    if (e.key === "Enter" || e.key === " ") { const row = e.target.closest("[data-nid]"); if (row) { e.preventDefault(); activateNotifRow(row); } }
   };
 
-  let adminTab = "overview", adminSearch = "";
-  const openAdminWin = async () => {
-    if (!state.isAdmin) { toast("هذه اللوحة مخصّصة للمديرة فقط", "err"); return; }
-    setAcctOpen(false);
-    if (!adminWin.open) adminWin.showModal(); syncBodyLock();
-    await renderAdminShell();
-  };
-  const renderAdminShell = async () => {
-    const body = document.getElementById("adminWinBody");
-    const totalItems = state.contentItems.length;
-    const totalChars = state.characters.length || DEFAULT_CHARS.length;
-    const totalUpdates = state.gameUpdates.length;
-    const totalCos = state.cosmetics.length;
-    let totalMembers = 0, totalComments = 0;
-    if (db) {
-      try {
-        const [{ count: mc }, { count: cc }] = await Promise.all([
-          db.from("profiles").select("*", { count: "exact", head: true }),
-          db.from("comments").select("*", { count: "exact", head: true })
-        ]);
-        totalMembers = mc || 0; totalComments = cc || 0;
-      } catch (e) {}
+  let cmtTarget = null, cmtChannel = null;
+  const stopCommentsRt = () => { if (cmtChannel && db) { db.removeChannel(cmtChannel); cmtChannel = null; } };
+  async function renderComments(container, targetType, targetId, highlightId = null) {
+    cmtTarget = { targetType, targetId, container }; stopCommentsRt();
+    if (!ready) { container.innerHTML = `<h3>التعليقات</h3><p style="color:var(--muted);font-size:.85rem">التعليقات غير متاحة حاليًا.</p>`; return; }
+    container.innerHTML = `<h3>التعليقات</h3><p style="color:var(--muted);font-size:.85rem">جارٍ تحميل التعليقات...</p>`;
+    const { data:rows, error } = await db.from("comments").select("*, author:profiles!comments_author_id_fkey(*)").eq("target_type", targetType).eq("target_id", String(targetId)).eq("is_deleted", false).order("created_at", { ascending:true });
+    if (error) { container.innerHTML = `<h3>التعليقات</h3><p style="color:var(--danger);font-size:.85rem">تعذّر تحميل التعليقات.</p>`; return; }
+    let myLikes = new Set();
+    if (state.user && rows.length) {
+      const { data:likes } = await db.from("comment_likes").select("comment_id").eq("user_id", state.user.id).in("comment_id", rows.map(r => r.id));
+      if (likes) myLikes = new Set(likes.map(l => l.comment_id));
     }
-    const tabs = [
-      ["overview","نظرة عامة"],["content","المحتوى والأرشيف"],["characters","الشخصيات"],["updates","تحديثات اللعبة"],
-      ["cosmetics","المتجر والتخصيص"],["members","العضوات"],["comments","التعليقات"],["settings","إعدادات الموقع"]
-    ];
-    body.innerHTML = `
-      <div class="admin-dashboard-stats">
-        <div class="admin-stat-card"><strong>${totalItems.toLocaleString("ar")}</strong><span>إصدار ومحتوى</span></div>
-        <div class="admin-stat-card"><strong>${totalChars.toLocaleString("ar")}</strong><span>شخصية</span></div>
-        <div class="admin-stat-card"><strong>${totalUpdates.toLocaleString("ar")}</strong><span>تحديث لعبة</span></div>
-        <div class="admin-stat-card"><strong>${totalCos.toLocaleString("ar")}</strong><span>عنصر تخصيص</span></div>
-        <div class="admin-stat-card"><strong>${totalMembers.toLocaleString("ar")}</strong><span>عضوة مسجلة</span></div>
-        <div class="admin-stat-card"><strong>${totalComments.toLocaleString("ar")}</strong><span>تعليق</span></div>
-      </div>
-      <div class="admin-tabs">${tabs.map(([k,l]) => `<button type="button" class="tab-btn ${adminTab === k ? "active" : ""}" data-atab="${k}">${l}</button>`).join("")}</div>
-      <div id="adminTabPanel"></div>`;
-    body.querySelectorAll("[data-atab]").forEach(b => b.addEventListener("click", () => { adminTab = b.dataset.atab; adminSearch = ""; renderAdminShell(); }));
-    const panel = document.getElementById("adminTabPanel");
-    if (adminTab === "overview") await renderAdminOverview(panel);
-    if (adminTab === "content") await renderAdminContent(panel);
-    if (adminTab === "characters") await renderAdminCharacters(panel);
-    if (adminTab === "updates") await renderAdminUpdates(panel);
-    if (adminTab === "cosmetics") await renderAdminCosmetics(panel);
-    if (adminTab === "members") await renderAdminMembers(panel);
-    if (adminTab === "comments") await renderAdminComments(panel);
-    if (adminTab === "settings") await renderAdminSettings(panel);
-  };
-  const renderAdminOverview = async panel => {
-    const recentItems = state.contentItems.slice(0, 5);
-    panel.innerHTML = `<div class="admin-panel-box">
-      <h3>ملخص إدارة الأرشيف</h3>
-      <p class="muted">مرحباً بكِ في لوحة التحكم المطوّرة. يمكنكِ إضافة الفصول والمانجات والأنثولوجي والروايات، تعديل الشخصيات، إدارة المتجر والتخصيص، ومراقبة العضوات والتعليقات.</p>
-      <div class="admin-list" style="margin-top:12px">
-        ${recentItems.length ? recentItems.map(it => `<div class="admin-row"><div><strong>${esc(it.title)}</strong> <span class="admin-quick-badge">${esc(byId[it.section_id]?.name || it.section_id)}</span><br><small class="muted">${esc(it.status || "متاح")}</small></div></div>`).join("") : `<p class="muted">لا توجد عناصر محتوى مضافة بعد. ابدئي من تبويب "المحتوى والأرشيف".</p>`}
-      </div>
-    </div>`;
-  };
-  const renderAdminContent = async panel => {
-    const filtered = state.contentItems.filter(it => !adminSearch || norm(it.title + " " + (it.summary || "") + " " + it.section_id).includes(norm(adminSearch)));
-    panel.innerHTML = `<form id="adminContentForm" class="admin-panel-box">
-      <h3>إضافة / تحديث عنصر محتوى</h3>
-      <input type="hidden" name="id">
-      <div class="grid-2">
-        <label>القسم<select name="section_id">${SECTIONS.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></label>
-        <label>التصنيف الفرعي<input type="text" name="subsection" placeholder="مثال: الفصول المترجمة"></label>
-      </div>
-      <div class="grid-2">
-        <label>العنوان<input type="text" name="title" required placeholder="مثال: الفصل الأول"></label>
-        <label>الحالة<select name="status"><option value="متاح">متاح</option><option value="قريبًا">قريبًا</option><option value="مكتمل">مكتمل</option><option value="جاري العمل">جاري العمل</option></select></label>
-      </div>
-      <label>الملخص<textarea name="summary" rows="2" placeholder="وصف مختصر للإصدار أو الفصل"></textarea></label>
-      <div class="grid-2">
-        <label>رابط القراءة / Drive<input type="url" name="external_url" placeholder="https://..."></label>
-        <label>رابط الغلاف (يدعم Drive)<input type="url" name="cover_url" placeholder="https://..."></label>
-      </div>
-      <div class="upload-row"><input type="file" id="contentCoverFile" accept="image/*"><button type="button" class="btn-soft" id="contentCoverUpload">رفع غلاف</button></div>
-      <div class="form-actions"><button type="submit" class="btn-primary">حفظ العنصر</button><button type="button" class="btn-soft" id="resetContentForm">تفريغ</button></div>
-    </form>
-    <div class="admin-search-bar"><input type="search" id="adminContentSearch" value="${esc(adminSearch)}" placeholder="ابحثي في عناصر المحتوى..."></div>
-    <div class="admin-list">${filtered.map(it => `<div class="admin-row" data-id="${esc(it.id)}"><div><strong>${esc(it.title)}</strong> <span class="admin-quick-badge">${esc(byId[it.section_id]?.name || it.section_id)}</span><br><small class="muted">${esc(it.subsection || "")} · ${esc(it.status || "")}</small></div><div class="row-actions"><button type="button" class="btn-soft edit-c">تعديل</button><button type="button" class="btn-danger del-c">حذف</button></div></div>`).join("") || `<p class="muted">لا توجد عناصر مطابقة.</p>`}</div>`;
-    attachUpload("contentCoverFile", "contentCoverUpload", "covers", u => { panel.querySelector('input[name="cover_url"]').value = u; });
-    panel.querySelector("#adminContentSearch").addEventListener("input", e => { adminSearch = e.target.value; renderAdminContent(panel); });
-    const form = panel.querySelector("#adminContentForm");
-    panel.querySelector("#resetContentForm").addEventListener("click", () => form.reset());
-    form.addEventListener("submit", async e => {
+    const byParent = new Map(), roots = [];
+    rows.forEach(r => {
+      if (r.author) state.profileCache.set(r.author.id, r.author);
+      if (!r.parent_id) roots.push(r); else { const l = byParent.get(r.parent_id) || []; l.push(r); byParent.set(r.parent_id, l); }
+    });
+    const draw = (c, depth = 0) => {
+      const a = c.author || { id:c.author_id, display_name:"زائرة" }, tl = resolveTitle(a), liked = myLikes.has(c.id), canDel = state.isAdmin || (state.user && state.user.id === c.author_id);
+      return `<article class="comment-card ${depth > 0 ? "is-reply" : ""}" id="comment-${esc(c.id)}">
+        <div class="comment-head"><button type="button" class="comment-author-btn" data-open-profile="${esc(a.id)}">${renderMiniAvatar(a)}<span class="comment-author-meta"><strong>${esc(a.display_name || "زائرة")}</strong><small>${relTime(c.created_at)}</small></span></button>${renderTitleHtml(tl)}</div>
+        <p class="comment-body">${esc(c.body)}</p>
+        <div class="comment-actions">
+          <button type="button" class="like-btn ${liked ? "liked" : ""}" data-like="${esc(c.id)}" data-liked="${liked ? "1" : "0"}"><span>${liked ? "♥" : "♡"}</span><span>${(c.likes_count || 0).toLocaleString("ar")}</span></button>
+          <button type="button" class="reply-btn" data-reply="${esc(c.id)}" data-reply-to="${esc(a.display_name || "زائرة")}">رد</button>
+          ${canDel ? `<button type="button" class="link-btn" style="color:var(--danger)" data-del-comment="${esc(c.id)}">حذف</button>` : ""}
+        </div>
+        <div id="reply-slot-${esc(c.id)}"></div>
+        ${(byParent.get(c.id) || []).map(rp => draw(rp, depth + 1)).join("")}
+      </article>`;
+    };
+    container.innerHTML = `<h3>التعليقات <span style="font-size:.82rem;color:var(--muted);font-family:var(--body)">(${rows.length.toLocaleString("ar")})</span></h3>
+      ${state.user ? `<form class="comment-composer" id="mainCmtForm"><textarea id="mainCmtTxt" maxlength="1500" required placeholder="اكتبي تعليقكِ اللطيف هنا..."></textarea><div class="comment-composer-bar"><small style="color:var(--muted)">اضغطي على اسم أو صورة أي زائرة لفتح بروفايلها</small><button type="submit" class="btn-primary">إرسال التعليق</button></div></form>` : `<div class="comment-composer" style="align-items:center;text-align:center"><p style="margin:0;font-size:.88rem;color:var(--muted)">لإضافة تعليق أو رد أو قلب، سجّلي دخولكِ أولًا.</p><button type="button" class="btn-primary" id="cmtLoginBtn">تسجيل الدخول / إنشاء حساب</button></div>`}
+      <div class="comment-list">${roots.length ? roots.map(r => draw(r)).join("") : `<p style="color:var(--muted);font-size:.86rem;text-align:center">كوني أول من يعلّق هنا ♡</p>`}</div>`;
+    document.getElementById("cmtLoginBtn")?.addEventListener("click", () => openAuth("login"));
+    document.getElementById("mainCmtForm")?.addEventListener("submit", async e => {
       e.preventDefault();
-      const fd = new FormData(form), id = String(fd.get("id") || "").trim();
-      const payload = {
-        section_id: fd.get("section_id"), subsection: String(fd.get("subsection") || "").trim(),
-        title: String(fd.get("title") || "").trim(), status: fd.get("status"),
-        summary: String(fd.get("summary") || "").trim(), external_url: String(fd.get("external_url") || "").trim(),
-        cover_url: String(fd.get("cover_url") || "").trim()
-      };
-      const res = id ? await db.from("content_items").update(payload).eq("id", id) : await db.from("content_items").insert(payload);
-      if (res.error) { toast(res.error.message, "err"); return; }
-      toast("تم حفظ المحتوى", "ok"); await reloadDynamicData(); renderAdminShell();
+      const body = document.getElementById("mainCmtTxt").value.trim(); if (!body) return;
+      const { error:ie } = await db.from("comments").insert({ target_type:targetType, target_id:String(targetId), author_id:state.user.id, body });
+      if (ie) { toast("تعذّر نشر التعليق: " + ie.message, "err"); return; }
+      toast("تم نشر تعليقكِ!", "ok"); renderComments(container, targetType, targetId);
     });
-    panel.querySelectorAll(".edit-c").forEach(b => b.addEventListener("click", () => {
-      const it = state.contentItems.find(x => x.id === b.closest(".admin-row").dataset.id); if (!it) return;
-      ["id","section_id","subsection","title","status","summary","external_url","cover_url"].forEach(k => { if (form.elements[k]) form.elements[k].value = it[k] || ""; });
-      form.scrollIntoView({ behavior:"smooth" });
-    }));
-    panel.querySelectorAll(".del-c").forEach(b => b.addEventListener("click", async () => {
-      if (!confirm("حذف هذا العنصر؟")) return;
-      const { error } = await db.from("content_items").delete().eq("id", b.closest(".admin-row").dataset.id);
-      if (error) { toast(error.message, "err"); return; }
-      toast("تم الحذف"); await reloadDynamicData(); renderAdminShell();
-    }));
-  };
-  const renderAdminCharacters = async panel => {
-    const list = state.characters.length ? state.characters : DEFAULT_CHARS;
-    const filtered = list.filter(c => !adminSearch || norm(c.name + " " + (c.english_name || "") + " " + c.dorm).includes(norm(adminSearch)));
-    panel.innerHTML = `<form id="adminCharForm" class="admin-panel-box">
-      <h3>إضافة / تعديل شخصية</h3>
-      <input type="hidden" name="id">
-      <div class="grid-2"><label>الاسم بالعربية<input type="text" name="name" required></label><label>الاسم بالإنجليزية<input type="text" name="english_name"></label></div>
-      <div class="grid-2"><label>المهجع<select name="dorm">${Object.entries(DORMS).map(([k,v]) => `<option value="${k}">${esc(v.name)}</option>`).join("")}</select></label><label>الترتيب<input type="number" name="sort_order" value="0"></label></div>
-      <label>نبذة<textarea name="summary" rows="2"></textarea></label>
-      <label>رابط الصورة (يدعم Drive)<input type="url" name="avatar_url"></label>
-      <div class="upload-row"><input type="file" id="charFile" accept="image/*"><button type="button" class="btn-soft" id="charUpload">رفع صورة</button></div>
-      <div class="form-actions"><button type="submit" class="btn-primary">حفظ الشخصية</button><button type="button" class="btn-soft" id="seedCharsBtn">مزامنة الافتراضيات</button></div>
-    </form>
-    <div class="admin-search-bar"><input type="search" id="adminCharSearch" value="${esc(adminSearch)}" placeholder="ابحثي عن شخصية..."></div>
-    <div class="admin-list">${filtered.map(c => `<div class="admin-row" data-id="${esc(c.id)}"><div><strong>${esc(c.name)}</strong> <span class="admin-quick-badge">${esc(DORMS[c.dorm]?.name || c.dorm)}</span><br><small class="muted">${esc(c.english_name || "")}</small></div><div class="row-actions">${c.created_at ? `<button type="button" class="btn-soft edit-ch">تعديل</button><button type="button" class="btn-danger del-ch">حذف</button>` : `<span class="muted">افتراضي</span>`}</div></div>`).join("")}</div>`;
-    attachUpload("charFile", "charUpload", "characters", u => { panel.querySelector('input[name="avatar_url"]').value = u; });
-    panel.querySelector("#adminCharSearch").addEventListener("input", e => { adminSearch = e.target.value; renderAdminCharacters(panel); });
-    const form = panel.querySelector("#adminCharForm");
-    form.addEventListener("submit", async e => {
-      e.preventDefault();
-      const fd = new FormData(form), id = String(fd.get("id") || "").trim(), name = String(fd.get("name") || "").trim();
-      const payload = { name, english_name: String(fd.get("english_name") || "").trim(), dorm: fd.get("dorm"), sort_order: Number(fd.get("sort_order") || 0), summary: String(fd.get("summary") || "").trim(), avatar_url: String(fd.get("avatar_url") || "").trim(), slug: name.toLowerCase().replace(/\s+/g, "-") + "-" + Date.now().toString(36) };
-      const res = id ? await db.from("characters").update(payload).eq("id", id) : await db.from("characters").insert(payload);
-      if (res.error) { toast(res.error.message, "err"); return; }
-      toast("تم حفظ الشخصية", "ok"); await reloadDynamicData(); renderAdminShell();
-    });
-    panel.querySelector("#seedCharsBtn").addEventListener("click", async () => {
-      const rows = DEFAULT_CHARS.map((c, i) => ({ slug:c.id, name:c.name, english_name:c.english_name, dorm:c.dorm, summary:c.summary, sort_order:i }));
-      const { error } = await db.from("characters").upsert(rows, { onConflict: "slug", ignoreDuplicates: true });
-      if (error) { toast(error.message, "err"); return; }
-      toast("تمت مزامنة الشخصيات الافتراضية", "ok"); await reloadDynamicData(); renderAdminShell();
-    });
-    panel.querySelectorAll(".edit-ch").forEach(b => b.addEventListener("click", () => {
-      const c = state.characters.find(x => x.id === b.closest(".admin-row").dataset.id); if (!c) return;
-      ["id","name","english_name","dorm","sort_order","summary","avatar_url"].forEach(k => { if (form.elements[k]) form.elements[k].value = c[k] ?? ""; });
-    }));
-    panel.querySelectorAll(".del-ch").forEach(b => b.addEventListener("click", async () => {
-      if (!confirm("حذف الشخصية؟")) return;
-      const { error } = await db.from("characters").delete().eq("id", b.closest(".admin-row").dataset.id);
-      if (error) { toast(error.message, "err"); return; }
-      toast("تم الحذف"); await reloadDynamicData(); renderAdminShell();
-    }));
-  };
-  const renderAdminUpdates = async panel => {
-    panel.innerHTML = `<form id="adminUpdForm" class="admin-panel-box">
-      <h3>إضافة / تعديل تحديث لعبة</h3>
-      <input type="hidden" name="id">
-      <div class="grid-2"><label>النسخة<select name="region"><option value="en">الإنجليزية (EN)</option><option value="jp">اليابانية (JP)</option></select></label><label>التاريخ<input type="date" name="event_date" value="${new Date().toISOString().slice(0,10)}"></label></div>
-      <label>العنوان<input type="text" name="title" required></label>
-      <label>الوصف<textarea name="body" rows="2"></textarea></label>
-      <label>رابط الصورة (يدعم Drive)<input type="url" name="image_url"></label>
-      <div class="upload-row"><input type="file" id="updFile" accept="image/*"><button type="button" class="btn-soft" id="updUpload">رفع صورة</button></div>
-      <button type="submit" class="btn-primary">حفظ التحديث</button>
-    </form>
-    <div class="admin-list">${state.gameUpdates.map(u => `<div class="admin-row" data-id="${esc(u.id)}"><div><strong>${esc(u.title)}</strong> <span class="admin-quick-badge">${u.region === "jp" ? "JP" : "EN"}</span><br><small class="muted">${esc(safeDate(u.event_date))}</small></div><div class="row-actions"><button type="button" class="btn-soft edit-u">تعديل</button><button type="button" class="btn-danger del-u">حذف</button></div></div>`).join("")}</div>`;
-    attachUpload("updFile", "updUpload", "updates", u => { panel.querySelector('input[name="image_url"]').value = u; });
-    const form = panel.querySelector("#adminUpdForm");
-    form.addEventListener("submit", async e => {
-      e.preventDefault();
-      const fd = new FormData(form), id = String(fd.get("id") || "").trim();
-      const payload = { region: fd.get("region"), event_date: fd.get("event_date") || null, title: String(fd.get("title") || "").trim(), body: String(fd.get("body") || "").trim(), image_url: String(fd.get("image_url") || "").trim() };
-      const res = id ? await db.from("game_updates").update(payload).eq("id", id) : await db.from("game_updates").insert(payload);
-      if (res.error) { toast(res.error.message, "err"); return; }
-      toast("تم حفظ التحديث", "ok"); await reloadDynamicData(); renderAdminShell();
-    });
-    panel.querySelectorAll(".edit-u").forEach(b => b.addEventListener("click", () => {
-      const u = state.gameUpdates.find(x => x.id === b.closest(".admin-row").dataset.id); if (!u) return;
-      ["id","region","event_date","title","body","image_url"].forEach(k => { if (form.elements[k]) form.elements[k].value = u[k] || ""; });
-    }));
-    panel.querySelectorAll(".del-u").forEach(b => b.addEventListener("click", async () => {
-      const { error } = await db.from("game_updates").delete().eq("id", b.closest(".admin-row").dataset.id);
-      if (error) { toast(error.message, "err"); return; }
-      toast("تم الحذف"); await reloadDynamicData(); renderAdminShell();
-    }));
-  };
-  const renderAdminCosmetics = async panel => {
-    panel.innerHTML = `<form id="adminCosForm" class="admin-panel-box">
-      <h3>إضافة عنصر تخصيص (إطار / لقب / صورة رمزية)</h3>
-      <div class="grid-2"><label>النوع<select name="kind"><option value="frame">إطار</option><option value="title">لقب</option><option value="avatar">صورة رمزية</option></select></label><label>الاسم<input type="text" name="name" required></label></div>
-      <div class="grid-2"><label>نص اللقب<input type="text" name="text_label"></label><label>اللون<input type="color" name="accent_color" value="#b08a6e"></label></div>
-      <label>رابط الصورة (يدعم Drive)<input type="url" name="image_url"></label>
-      <div class="upload-row"><input type="file" id="cosFile" accept="image/*"><button type="button" class="btn-soft" id="cosUpload">رفع صورة</button></div>
-      <button type="submit" class="btn-primary">إضافة العنصر</button>
-    </form>
-    <div class="admin-list">${state.cosmetics.map(c => `<div class="admin-row" data-id="${esc(c.id)}"><div><strong>${esc(c.name)}</strong> <span class="admin-quick-badge">${esc(c.kind)}</span><br><small class="muted">${esc(c.text_label || "")}</small></div><div class="row-actions"><button type="button" class="btn-danger del-cos">حذف</button></div></div>`).join("")}</div>`;
-    attachUpload("cosFile", "cosUpload", "cosmetics", u => { panel.querySelector('input[name="image_url"]').value = u; });
-    panel.querySelector("#adminCosForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const fd = new FormData(e.currentTarget);
-      const { error } = await db.from("cosmetics").insert({ kind: fd.get("kind"), name: String(fd.get("name") || "").trim(), text_label: String(fd.get("text_label") || "").trim(), accent_color: fd.get("accent_color"), image_url: String(fd.get("image_url") || "").trim(), is_active: true });
-      if (error) { toast(error.message, "err"); return; }
-      toast("تمت الإضافة", "ok"); await reloadDynamicData(); renderAdminShell();
-    });
-    panel.querySelectorAll(".del-cos").forEach(b => b.addEventListener("click", async () => {
-      const { error } = await db.from("cosmetics").delete().eq("id", b.closest(".admin-row").dataset.id);
-      if (error) { toast(error.message, "err"); return; }
-      toast("تم الحذف"); await reloadDynamicData(); renderAdminShell();
-    }));
-  };
-  const renderAdminMembers = async panel => {
-    const { data: profiles } = await db.from("profiles").select("*").order("created_at", { ascending: false }).limit(200);
-    const list = (profiles || []).filter(p => !adminSearch || norm((p.display_name || "") + " " + (p.member_code || "") + " " + (p.role || "")).includes(norm(adminSearch)));
-    const titles = state.cosmetics.filter(c => c.kind === "title"), frames = state.cosmetics.filter(c => c.kind === "frame");
-    panel.innerHTML = `<div class="admin-search-bar"><input type="search" id="adminMemberSearch" value="${esc(adminSearch)}" placeholder="ابحثي عن عضوة بالاسم أو الكود..."></div>
-    <div class="admin-list">${list.map(p => `<div class="admin-row member-row" data-uid="${esc(p.id)}">
-      <div><strong>${esc(p.display_name || "عضوة")}</strong> <span class="member-code" dir="ltr">${esc(p.member_code || "")}</span><br><small class="muted">الدور: ${esc(p.role || "member")}</small></div>
-      <div class="member-controls">
-        <select class="m-role"><option value="member" ${p.role === "member" ? "selected" : ""}>عضوة</option><option value="admin" ${p.role === "admin" ? "selected" : ""}>مديرة</option></select>
-        <select class="m-title"><option value="">بدون لقب</option>${titles.map(t => `<option value="${esc(t.id)}" ${p.title_id === t.id ? "selected" : ""}>${esc(t.text_label || t.name)}</option>`).join("")}</select>
-        <select class="m-frame"><option value="">بدون إطار</option>${frames.map(f => `<option value="${esc(f.id)}" ${p.frame_id === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select>
-        <button type="button" class="btn-primary save-m">حفظ</button>
-      </div>
-    </div>`).join("")}</div>`;
-    panel.querySelector("#adminMemberSearch").addEventListener("input", e => { adminSearch = e.target.value; renderAdminMembers(panel); });
-    panel.querySelectorAll(".save-m").forEach(b => b.addEventListener("click", async () => {
-      const row = b.closest(".member-row"), uid = row.dataset.uid;
-      const { error } = await db.from("profiles").update({ role: row.querySelector(".m-role").value, title_id: row.querySelector(".m-title").value || null, frame_id: row.querySelector(".m-frame").value || null }).eq("id", uid);
-      if (error) { toast(error.message, "err"); return; }
-      state.profileCache.delete(uid); toast("تم تحديث العضوة", "ok");
-    }));
-  };
-  const renderAdminComments = async panel => {
-    const { data: cmts } = await db.from("comments").select("*").order("created_at", { ascending: false }).limit(100);
-    const profiles = await fetchProfilesMap((cmts || []).map(c => c.user_id));
-    panel.innerHTML = `<div class="admin-list">${(cmts || []).map(c => `<div class="admin-row" data-cid="${esc(c.id)}"><div><strong>${esc(profiles[c.user_id]?.display_name || "عضوة")}</strong> <small class="muted">(${esc(c.target_key)})</small><p>${esc(c.body)}</p></div><button type="button" class="btn-danger del-ac">حذف</button></div>`).join("") || `<p class="muted">لا توجد تعليقات.</p>`}</div>`;
-    panel.querySelectorAll(".del-ac").forEach(b => b.addEventListener("click", async () => {
-      const { error } = await db.from("comments").delete().eq("id", b.closest(".admin-row").dataset.cid);
-      if (error) { toast(error.message, "err"); return; }
-      toast("تم حذف التعليق"); renderAdminComments(panel);
-    }));
-  };
-  const renderAdminSettings = async panel => {
-    const s = state.siteSettings || {};
-    panel.innerHTML = `<form id="adminSettingsForm" class="admin-panel-box">
-      <h3>إعدادات الموقع العامة</h3>
-      <label>عنوان الموقع<input type="text" name="title" value="${esc(s.title || "أرشيف تويستد وندرلاند العربي")}"></label>
-      <label>الوصف الفرعي<input type="text" name="subtitle" value="${esc(s.subtitle || "مساحة تجمع إصدارات تويستد وندرلاند باللغة العربية")}"></label>
-      <label>رسالة الشكر في التذييل<input type="text" name="footer_thanks" value="${esc(s.footer_thanks || "شكرًا لكل من ساهمت في ترجمة وتحرير ونشر هذا الأرشيف")}"></label>
-      <div class="grid-2"><label>رابط X<input type="url" name="x_url" value="${esc(s.socials?.x || "")}"></label><label>رابط Instagram<input type="url" name="ig_url" value="${esc(s.socials?.instagram || "")}"></label></div>
-      <label>رابط Discord<input type="url" name="dc_url" value="${esc(s.socials?.discord || "")}"></label>
-      <button type="submit" class="btn-primary">حفظ الإعدادات</button>
-    </form>`;
-    panel.querySelector("#adminSettingsForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const fd = new FormData(e.currentTarget);
-      const payload = { id: 1, title: String(fd.get("title") || "").trim(), subtitle: String(fd.get("subtitle") || "").trim(), footer_thanks: String(fd.get("footer_thanks") || "").trim(), socials: { x: String(fd.get("x_url") || "").trim(), instagram: String(fd.get("ig_url") || "").trim(), discord: String(fd.get("dc_url") || "").trim() }, updated_at: new Date().toISOString() };
-      const { error } = await db.from("site_settings").upsert(payload);
-      if (error) { toast(error.message, "err"); return; }
-      state.siteSettings = payload; applySiteSettings(); toast("تم حفظ الإعدادات", "ok");
-    });
-  };
-  const reorderList = async (table, ids) => {
-    for (let i = 0; i < ids.length; i++) await db.from(table).update({ sort_order: i }).eq("id", ids[i]);
-    toast("تم حفظ الترتيب", "ok");
+    container.onclick = async e => {
+      const pb = e.target.closest("[data-open-profile]"); if (pb) { openProfile(pb.dataset.openProfile, false); return; }
+      const lb = e.target.closest("[data-like]");
+      if (lb) {
+        if (!state.user) { openAuth("login"); return; }
+        lb.disabled = true;
+        const r = lb.dataset.liked === "1" ? await db.from("comment_likes").delete().eq("comment_id", lb.dataset.like).eq("user_id", state.user.id) : await db.from("comment_likes").insert({ comment_id:lb.dataset.like, user_id:state.user.id });
+        if (r.error) toast("تعذّر تحديث الإعجاب", "err");
+        renderComments(container, targetType, targetId); return;
+      }
+      const rb = e.target.closest("[data-reply]");
+      if (rb) {
+        if (!state.user) { openAuth("login"); return; }
+        const slot = document.getElementById("reply-slot-" + rb.dataset.reply);
+        if (!slot) return; if (slot.innerHTML) { slot.innerHTML = ""; return; }
+        slot.innerHTML = `<form class="comment-composer" style="margin-top:8px"><textarea maxlength="1500" required placeholder="رد على ${esc(rb.dataset.replyTo)}..."></textarea><div class="comment-composer-bar"><button type="button" class="link-btn" data-cancel-r="1">إلغاء</button><button type="submit" class="btn-primary">إرسال الرد</button></div></form>`;
+        slot.querySelector("textarea").focus();
+        slot.querySelector("[data-cancel-r]").onclick = () => slot.innerHTML = "";
+        slot.querySelector("form").onsubmit = async ev => {
+          ev.preventDefault();
+          const body = slot.querySelector("textarea").value.trim(); if (!body) return;
+          const { error:re } = await db.from("comments").insert({ target_type:targetType, target_id:String(targetId), author_id:state.user.id, parent_id:rb.dataset.reply, body });
+          if (re) { toast("تعذّر إرسال الرد: " + re.message, "err"); return; }
+          toast("تم إرسال ردكِ!", "ok"); renderComments(container, targetType, targetId);
+        };
+        return;
+      }
+      const dbn = e.target.closest("[data-del-comment]");
+      if (dbn && confirm("هل تريدين حذف هذا التعليق؟")) {
+        const { error:de } = await db.from("comments").delete().eq("id", dbn.dataset.delComment);
+        if (de) toast("تعذّر الحذف: " + de.message, "err"); else { toast("تم حذف التعليق"); renderComments(container, targetType, targetId); }
+      }
+    };
+    if (highlightId) {
+      const el = document.getElementById("comment-" + highlightId);
+      if (el) setTimeout(() => { el.scrollIntoView({ behavior:"smooth", block:"center" }); el.classList.add("comment-highlight"); setTimeout(() => el.classList.remove("comment-highlight"), 2500); }, 120);
+    }
+    cmtChannel = db.channel(`cmt:${targetType}:${targetId}`).on("postgres_changes", { event:"*", schema:"public", table:"comments", filter:`target_id=eq.${targetId}` }, () => {
+      if (cmtTarget?.targetType === targetType && cmtTarget?.targetId === targetId && !(container.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA")) renderComments(container, targetType, targetId);
+    }).subscribe();
+  }
+
+  let adminTab = "manga";
+  const adminBody = document.getElementById("adminWinBody");
+  const ADMIN_TABS = [
+    { id:"manga", label:"المانجا والفصول" }, { id:"characters", label:"معلومات الشخصيات" },
+    { id:"updates", label:"تحديثات EN / JP" }, { id:"profiles", label:"بروفايلات الزائرات" },
+    { id:"cosmetics", label:"الإطارات والألقاب" }, { id:"site", label:"محتوى الموقع" }
+  ];
+  async function openAdmin() {
+    if (!ready) return;
+    const { data:ok } = await db.rpc("is_admin");
+    if (!ok) { toast("هذه اللوحة مخصّصة لحساب المديرة فقط", "err"); return; }
+    state.isAdmin = true; renderAdminShell();
+    if (!adminWin.open) adminWin.showModal();
+    syncBodyLock();
+  }
+  function renderAdminShell() {
+    adminBody.innerHTML = `<div class="admin-tabs">${ADMIN_TABS.map(t => `<button type="button" class="tab-btn ${adminTab === t.id ? "active" : ""}" data-atab="${t.id}">${t.label}</button>`).join("")}</div><div id="adminHost"><p style="color:var(--muted)">جارٍ التحميل...</p></div>`;
+    adminBody.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => { adminTab = b.dataset.atab; renderAdminShell(); });
+    const h = document.getElementById("adminHost");
+    if (adminTab === "manga") adminContentTab(h, "manga");
+    else if (adminTab === "characters") adminCharsTab(h);
+    else if (adminTab === "updates") adminUpdatesTab(h);
+    else if (adminTab === "profiles") adminProfilesTab(h);
+    else if (adminTab === "cosmetics") adminCosmeticsTab(h);
+    else adminSiteTab(h);
+  }
+  async function swapOrder(table, rows, idx, dir) {
+    const j = idx + dir; if (j < 0 || j >= rows.length) return;
+    const a = rows[idx], b = rows[j], ao = a.sort_order ?? idx, bo = b.sort_order ?? j;
+    const [r1, r2] = await Promise.all([db.from(table).update({ sort_order:ao === bo ? j : bo }).eq("id", a.id), db.from(table).update({ sort_order:ao === bo ? idx : ao }).eq("id", b.id)]);
+    if (r1.error || r2.error) toast("تعذّر تغيير الترتيب", "err");
     await reloadDynamicData(); renderAdminShell();
   }
   const attachUpload = (fiId, tiId, folder) => {
-    const fi = document.getElementById(fiId), ti = document.getElementById(tiId);
-    if (!fi || !ti) return;
-    fi.addEventListener("change", async () => {
-      const file = fi.files?.[0]; if (!file) return;
-      try { const url = await uploadMedia(file, folder); ti.value = url; ti.dispatchEvent(new Event("input")); toast("تم رفع الملف", "ok"); }
-      catch (err) { toast(err.message || "فشل الرفع", "err"); }
-    });
+    const fi = document.getElementById(fiId), ti = document.getElementById(tiId); if (!fi || !ti) return;
+    fi.onchange = async () => {
+      const f = fi.files?.[0]; if (!f) return;
+      try { toast("جارٍ رفع الصورة..."); ti.value = await uploadMedia(f, folder); toast("تم رفع الصورة بنجاح!", "ok"); }
+      catch (err) { toast("فشل الرفع: " + err.message, "err"); }
+      fi.value = "";
+    };
   };
-  document.getElementById("openAdminBtn").addEventListener("click", openAdminWin);
-  document.getElementById("adminWinClose").addEventListener("click", () => { adminWin.close(); syncBodyLock(); });
+  async function adminContentTab(host, sec = "manga") {
+    const { data } = await db.from("content_items").select("*").eq("section", sec).order("sort_order", { ascending:true }).order("created_at", { ascending:true });
+    const rows = data || [], works = rows.filter(r => r.item_type === "work");
+    host.innerHTML = `<form class="admin-panel-box" id="cntForm"><h3 style="margin:0 0 10px;font-family:var(--display)">إضافة / تعديل عمل أو فصل (${sec === "manga" ? "المانجا" : sec})</h3><input type="hidden" id="cntId">
+      <div class="admin-grid-2">
+        <div class="field"><label>النوع</label><select id="cntType"><option value="work">عمل / مجلد رئيسي</option><option value="chapter">فصل تابع لعمل</option><option value="page">مقال / صفحة</option></select></div>
+        <div class="field"><label>تابع لعمل (للفصول)</label><select id="cntParent"><option value="">— مستقل —</option>${works.map(w => `<option value="${esc(w.id)}">${esc(w.title)}</option>`).join("")}</select></div>
+        <div class="field"><label>العنوان</label><input id="cntTitle" type="text" required></div>
+        <div class="field"><label>رقم الفصل / وسم فرعي</label><input id="cntChNum" type="text"></div>
+        <div class="field"><label>رابط الغلاف (يدعم Drive)</label><div class="upload-inline"><input id="cntCover" type="url"><input id="cntCoverFile" type="file" accept="image/*" style="max-width:185px"></div></div>
+        <div class="field"><label>رابط خارجي (اختياري)</label><input id="cntExt" type="url"></div>
+        <div class="field"><label>الحالة</label><select id="cntStatus"><option value="published">منشور</option><option value="draft">مسودة</option></select></div>
+        <div class="field"><label>الترتيب</label><input id="cntOrder" type="text" value="0"></div>
+      </div>
+      <div class="field" style="margin-top:8px"><label>ملخص قصير</label><input id="cntSummary" type="text"></div>
+      <div class="field" style="margin-top:8px"><label>المحتوى / ملاحظات الترجمة</label><textarea id="cntBody"></textarea></div>
+      <div class="field" style="margin-top:8px"><label>روابط صفحات الفصل (رابط في كل سطر — يدعم Drive)</label><textarea id="cntGallery"></textarea></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button type="submit" class="btn-primary">حفظ</button><button type="button" class="btn-soft" id="cntReset">تفريغ</button></div>
+    </form>
+    <div class="admin-list">${rows.length ? rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.cover_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.cover_url))}" alt="">` : `<div class="admin-thumb"></div>`}<div><strong>${esc(r.title)}</strong> <span class="pill-status ${r.status}">${r.status === "published" ? "منشور" : "مسودة"}</span><div style="font-size:.78rem;color:var(--muted)">${r.item_type === "chapter" ? "فصل" : "عمل"} ${r.chapter_number ? "· " + esc(r.chapter_number) : ""}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("") : `<p style="color:var(--muted)">لا توجد عناصر بعد.</p>`}</div>`;
+    attachUpload("cntCoverFile", "cntCover", sec);
+    document.getElementById("cntReset").onclick = () => { document.getElementById("cntForm").reset(); document.getElementById("cntId").value = ""; };
+    document.getElementById("cntForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("cntId").value, status = document.getElementById("cntStatus").value;
+      const payload = { section:sec, item_type:document.getElementById("cntType").value, parent_id:document.getElementById("cntParent").value || null, title:document.getElementById("cntTitle").value.trim(), chapter_number:document.getElementById("cntChNum").value.trim(), cover_url:normalizeDriveUrl(document.getElementById("cntCover").value), external_url:document.getElementById("cntExt").value.trim(), status, sort_order:parseInt(document.getElementById("cntOrder").value, 10) || 0, summary:document.getElementById("cntSummary").value.trim(), body:document.getElementById("cntBody").value.trim(), gallery_urls:document.getElementById("cntGallery").value.split(/\r?\n/).map(normalizeDriveUrl).filter(Boolean), published_at:status === "published" ? new Date().toISOString() : null };
+      const r = id ? await db.from("content_items").update(payload).eq("id", id) : await db.from("content_items").insert(payload);
+      if (r.error) { toast(r.error.message, "err"); return; }
+      toast("تم الحفظ!", "ok"); await reloadDynamicData(); adminContentTab(host, sec);
+    };
+    host.querySelectorAll("[data-up]").forEach(b => b.onclick = () => swapOrder("content_items", rows, +b.dataset.up, -1));
+    host.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => swapOrder("content_items", rows, +b.dataset.dn, 1));
+    host.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+      const r = rows.find(x => x.id === b.dataset.edit);
+      document.getElementById("cntId").value = r.id; document.getElementById("cntType").value = r.item_type; document.getElementById("cntParent").value = r.parent_id || "";
+      document.getElementById("cntTitle").value = r.title; document.getElementById("cntChNum").value = r.chapter_number || ""; document.getElementById("cntCover").value = r.cover_url || "";
+      document.getElementById("cntExt").value = r.external_url || ""; document.getElementById("cntStatus").value = r.status; document.getElementById("cntOrder").value = r.sort_order ?? 0;
+      document.getElementById("cntSummary").value = r.summary || ""; document.getElementById("cntBody").value = r.body || ""; document.getElementById("cntGallery").value = (r.gallery_urls || []).join("\n");
+    });
+    host.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("تأكيد حذف هذا العنصر؟")) return; await db.from("content_items").delete().eq("id", b.dataset.del); await reloadDynamicData(); adminContentTab(host, sec); });
+  }
+  async function adminCharsTab(host) {
+    const { data } = await db.from("characters").select("*").order("sort_order", { ascending:true }).order("name", { ascending:true });
+    const rows = data || [];
+    host.innerHTML = `<form class="admin-panel-box" id="chForm"><h3 style="margin:0 0 10px;font-family:var(--display)">إضافة / تعديل شخصية</h3><input type="hidden" id="chId">
+      <div class="admin-grid-2">
+        <div class="field"><label>المعرّف (slug إنجليزي)</label><input id="chSlug" type="text" required placeholder="riddle"></div>
+        <div class="field"><label>الاسم بالعربية</label><input id="chName" type="text" required></div>
+        <div class="field"><label>الاسم بالإنجليزية</label><input id="chEn" type="text"></div>
+        <div class="field"><label>المهجع</label><select id="chDorm">${Object.entries(DORMS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select></div>
+        <div class="field"><label>السنة الدراسية</label><input id="chYear" type="text"></div>
+        <div class="field"><label>تاريخ الميلاد</label><input id="chBday" type="text"></div>
+        <div class="field"><label>الطول</label><input id="chHeight" type="text"></div>
+        <div class="field"><label>الصفة / الدور</label><input id="chRole" type="text"></div>
+        <div class="field"><label>صورة مصغرة</label><div class="upload-inline"><input id="chAv" type="url"><input id="chAvFile" type="file" accept="image/*" style="max-width:185px"></div></div>
+        <div class="field"><label>صورة البطاقة</label><div class="upload-inline"><input id="chCard" type="url"><input id="chCardFile" type="file" accept="image/*" style="max-width:185px"></div></div>
+        <div class="field"><label>الحالة</label><select id="chStatus"><option value="published">منشور</option><option value="draft">مسودة</option></select></div>
+        <div class="field"><label>الترتيب</label><input id="chOrder" type="text" value="0"></div>
+      </div>
+      <div class="field" style="margin-top:8px"><label>ملخص قصير</label><input id="chSum" type="text"></div>
+      <div class="field" style="margin-top:8px"><label>المعلومات الكاملة</label><textarea id="chBio"></textarea></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button type="submit" class="btn-primary">حفظ الشخصية</button><button type="button" class="btn-soft" id="chReset">تفريغ</button></div>
+    </form>
+    <div class="admin-list">${rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.avatar_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.avatar_url))}" alt="">` : `<div class="admin-thumb" style="display:grid;place-items:center;background:${safeHex(DORMS[r.dorm]?.color)};color:#fff;font-family:var(--display)">${esc([...r.name][0])}</div>`}<div><strong>${esc(r.name)}</strong> <span class="pill-status ${r.status}">${r.status === "published" ? "منشور" : "مسودة"}</span><div style="font-size:.78rem;color:var(--muted)">${esc(DORMS[r.dorm]?.name || r.dorm)}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("")}</div>`;
+    attachUpload("chAvFile", "chAv", "characters"); attachUpload("chCardFile", "chCard", "characters");
+    document.getElementById("chReset").onclick = () => { document.getElementById("chForm").reset(); document.getElementById("chId").value = ""; };
+    document.getElementById("chForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("chId").value;
+      const payload = { slug:document.getElementById("chSlug").value.trim().toLowerCase(), name:document.getElementById("chName").value.trim(), english_name:document.getElementById("chEn").value.trim(), dorm:document.getElementById("chDorm").value, school_year:document.getElementById("chYear").value.trim(), birthday:document.getElementById("chBday").value.trim(), height:document.getElementById("chHeight").value.trim(), role_title:document.getElementById("chRole").value.trim(), avatar_url:normalizeDriveUrl(document.getElementById("chAv").value), card_image_url:normalizeDriveUrl(document.getElementById("chCard").value), status:document.getElementById("chStatus").value, sort_order:parseInt(document.getElementById("chOrder").value, 10) || 0, summary:document.getElementById("chSum").value.trim(), bio:document.getElementById("chBio").value.trim() };
+      const r = id ? await db.from("characters").update(payload).eq("id", id) : await db.from("characters").insert(payload);
+      if (r.error) { toast(r.error.message, "err"); return; }
+      toast("تم حفظ الشخصية!", "ok"); await reloadDynamicData(); adminCharsTab(host);
+    };
+    host.querySelectorAll("[data-up]").forEach(b => b.onclick = () => swapOrder("characters", rows, +b.dataset.up, -1));
+    host.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => swapOrder("characters", rows, +b.dataset.dn, 1));
+    host.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+      const r = rows.find(x => x.id === b.dataset.edit);
+      document.getElementById("chId").value = r.id; document.getElementById("chSlug").value = r.slug; document.getElementById("chName").value = r.name; document.getElementById("chEn").value = r.english_name || ""; document.getElementById("chDorm").value = r.dorm; document.getElementById("chYear").value = r.school_year || ""; document.getElementById("chBday").value = r.birthday || ""; document.getElementById("chHeight").value = r.height || ""; document.getElementById("chRole").value = r.role_title || ""; document.getElementById("chAv").value = r.avatar_url || ""; document.getElementById("chCard").value = r.card_image_url || ""; document.getElementById("chStatus").value = r.status; document.getElementById("chOrder").value = r.sort_order ?? 0; document.getElementById("chSum").value = r.summary || ""; document.getElementById("chBio").value = r.bio || "";
+    });
+    host.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("تأكيد حذف هذه الشخصية؟")) return; await db.from("characters").delete().eq("id", b.dataset.del); await reloadDynamicData(); adminCharsTab(host); });
+  }
+async function adminUpdatesTab(host) {
+    const { data } = await db.from("game_updates").select("*").order("sort_order", { ascending:true }).order("event_date", { ascending:false });
+    const rows = data || [];
+    host.innerHTML = `<form class="admin-panel-box" id="guForm"><h3 style="margin:0 0 10px;font-family:var(--display)">إضافة / تعديل تحديث لعبة</h3><input type="hidden" id="guId">
+      <div class="admin-grid-2">
+        <div class="field"><label>النسخة</label><select id="guRegion"><option value="en">التحديثات الإنجليزية (EN)</option><option value="jp">التحديثات اليابانية (JP)</option></select></div>
+        <div class="field"><label>تاريخ التحديث</label><input id="guDate" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
+        <div class="field"><label>عنوان التحديث</label><input id="guTitle" type="text" required></div>
+        <div class="field"><label>رابط المصدر</label><input id="guUrl" type="url"></div>
+        <div class="field"><label>صورة التحديث</label><div class="upload-inline"><input id="guImg" type="url"><input id="guImgFile" type="file" accept="image/*" style="max-width:185px"></div></div>
+        <div class="field"><label>الحالة</label><select id="guStatus"><option value="published">منشور</option><option value="draft">مسودة</option></select></div>
+      </div>
+      <div class="field" style="margin-top:8px"><label>ملخص قصير</label><input id="guSum" type="text"></div>
+      <div class="field" style="margin-top:8px"><label>التفاصيل الكاملة</label><textarea id="guBody"></textarea></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button type="submit" class="btn-primary">حفظ التحديث</button><button type="button" class="btn-soft" id="guReset">تفريغ</button></div>
+    </form>
+    <div class="admin-list">${rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.image_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.image_url))}" alt="">` : `<div class="admin-thumb" style="display:grid;place-items:center;font-weight:700">${r.region.toUpperCase()}</div>`}<div><strong>${esc(r.title)}</strong> <span class="pill-status ${r.status}">${r.status === "published" ? "منشور" : "مسودة"}</span><div style="font-size:.78rem;color:var(--muted)">${r.region === "en" ? "الإنجليزية" : "اليابانية"} · ${esc(r.event_date)}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("")}</div>`;
+    attachUpload("guImgFile", "guImg", "updates");
+    document.getElementById("guReset").onclick = () => { document.getElementById("guForm").reset(); document.getElementById("guId").value = ""; };
+    document.getElementById("guForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("guId").value;
+      const payload = { region:document.getElementById("guRegion").value, event_date:document.getElementById("guDate").value, title:document.getElementById("guTitle").value.trim(), external_url:document.getElementById("guUrl").value.trim(), image_url:normalizeDriveUrl(document.getElementById("guImg").value), status:document.getElementById("guStatus").value, summary:document.getElementById("guSum").value.trim(), body:document.getElementById("guBody").value.trim() };
+      const r = id ? await db.from("game_updates").update(payload).eq("id", id) : await db.from("game_updates").insert(payload);
+      if (r.error) { toast(r.error.message, "err"); return; }
+      toast("تم حفظ التحديث!", "ok"); await reloadDynamicData(); adminUpdatesTab(host);
+    };
+    host.querySelectorAll("[data-up]").forEach(b => b.onclick = () => swapOrder("game_updates", rows, +b.dataset.up, -1));
+    host.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => swapOrder("game_updates", rows, +b.dataset.dn, 1));
+    host.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+      const r = rows.find(x => x.id === b.dataset.edit);
+      document.getElementById("guId").value = r.id; document.getElementById("guRegion").value = r.region; document.getElementById("guDate").value = r.event_date; document.getElementById("guTitle").value = r.title; document.getElementById("guUrl").value = r.external_url || ""; document.getElementById("guImg").value = r.image_url || ""; document.getElementById("guStatus").value = r.status; document.getElementById("guSum").value = r.summary || ""; document.getElementById("guBody").value = r.body || "";
+    });
+    host.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("تأكيد حذف هذا التحديث؟")) return; await db.from("game_updates").delete().eq("id", b.dataset.del); await reloadDynamicData(); adminUpdatesTab(host); });
+  }
+  async function adminProfilesTab(host) {
+    const { data } = await db.from("profiles").select("*").order("created_at", { ascending:false });
+    const rows = data || [], frames = state.cosmetics.filter(c => c.type === "frame"), titles = state.cosmetics.filter(c => c.type === "title");
+    host.innerHTML = `<div class="admin-panel-box"><p style="margin:0;font-size:.86rem;color:var(--muted)">عدد الحسابات المسجّلة: <strong>${rows.length.toLocaleString("ar")}</strong></p></div>
+      <div class="admin-list">${rows.map(p => `<div class="admin-row"><div class="admin-row-info">${renderMiniAvatar(p)}<div><strong>${esc(p.display_name)}</strong> <small dir="ltr">${esc(p.member_code)}</small> ${p.is_banned ? `<span class="pill-status draft">موقوفة</span>` : ""}<div style="font-size:.78rem;color:var(--muted)">${esc(p.bio || "بدون نبذة")}</div></div></div>
+      <div class="admin-row-actions">
+        <select data-pf-frame="${esc(p.id)}" title="تعيين إطار"><option value="">— إطار —</option>${frames.map(f => `<option value="${esc(f.id)}" ${p.frame_id === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select>
+        <select data-pf-title="${esc(p.id)}" title="تعيين لقب"><option value="">— لقب —</option>${titles.map(t => `<option value="${esc(t.id)}" ${p.title_id === t.id ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>
+        <button type="button" class="btn-soft" data-view-p="${esc(p.id)}">عرض</button>
+        <button type="button" class="${p.is_banned ? "btn-primary" : "btn-danger"}" data-ban-p="${esc(p.id)}" data-cur="${p.is_banned ? "1" : "0"}">${p.is_banned ? "إلغاء الإيقاف" : "إيقاف"}</button>
+      </div></div>`).join("")}</div>`;
+    host.querySelectorAll("[data-view-p]").forEach(b => b.onclick = () => openProfile(b.dataset.viewP, false));
+    host.querySelectorAll("[data-pf-frame]").forEach(s => s.onchange = async () => { await db.from("profiles").update({ frame_id:s.value || null }).eq("id", s.dataset.pfFrame); state.profileCache.delete(s.dataset.pfFrame); toast("تم تحديث الإطار", "ok"); });
+    host.querySelectorAll("[data-pf-title]").forEach(s => s.onchange = async () => { await db.from("profiles").update({ title_id:s.value || null }).eq("id", s.dataset.pfTitle); state.profileCache.delete(s.dataset.pfTitle); toast("تم تحديث اللقب", "ok"); });
+    host.querySelectorAll("[data-ban-p]").forEach(b => b.onclick = async () => { const nx = b.dataset.cur !== "1"; await db.from("profiles").update({ is_banned:nx }).eq("id", b.dataset.banP); toast(nx ? "تم إيقاف الحساب" : "تم إلغاء الإيقاف"); adminProfilesTab(host); });
+  }
+  async function adminCosmeticsTab(host) {
+    const { data } = await db.from("cosmetics").select("*").order("type").order("sort_order", { ascending:true });
+    const rows = data || []; state.cosmetics = rows;
+    host.innerHTML = `<div class="notice-box"><strong>مجلدات Google Drive الخاصة بكِ:</strong><br>تأكدي أن مشاركة الملفات على <em>«أي شخص لديه الرابط»</em>، ثم ألصقي روابط الصور أدناه ليتم تحويلها تلقائيًا لصور مباشرة (أو ارفعي الصور من جهازكِ مباشرة إلى Supabase).<div class="drive-links-bar">${(cfg.DRIVE_FOLDERS || []).map(f => `<a class="btn-soft" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.label)} ↗</a>`).join("")}</div></div>
+      <form class="admin-panel-box" id="cosForm"><h3 style="margin:0 0 10px;font-family:var(--display)">إضافة / تعديل صورة إطار أو لقب أو أفاتار</h3><input type="hidden" id="cosId">
+        <div class="admin-grid-2">
+          <div class="field"><label>النوع</label><select id="cosType"><option value="frame">إطار (صورة)</option><option value="title">لقب (صورة)</option><option value="avatar">أفاتار (صورة)</option></select></div>
+          <div class="field"><label>الاسم</label><input id="cosName" type="text" required placeholder="مثال: لقب هارتسلابيول"></div>
+          <div class="field"><label>رابط الصورة (يدعم Drive) أو ارفعي من جهازكِ</label><div class="upload-inline"><input id="cosImg" type="url" required><input id="cosFile" type="file" accept="image/*" style="max-width:185px"></div></div>
+          <div class="field"><label>الترتيب</label><input id="cosOrder" type="text" value="0"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><label style="font-size:.84rem"><input id="cosActive" type="checkbox" checked> متاح للزائرات</label><button type="submit" class="btn-primary">حفظ العنصر</button><button type="button" class="btn-soft" id="cosReset">تفريغ</button></div>
+      </form>
+      <div class="admin-panel-box"><h4 style="margin:0 0 8px">استيراد دفعة روابط صور من Google Drive دفعة واحدة</h4>
+        <div class="admin-grid-2">
+          <div class="field"><label>نوع الصور</label><select id="bulkType"><option value="frame">إطارات</option><option value="title">ألقاب (صور)</option><option value="avatar">أفاتارات</option></select></div>
+          <div class="field"><label>بادئة الاسم</label><input id="bulkPrefix" type="text" value="تصميم"></div>
+        </div>
+        <div class="field" style="margin-top:8px"><label>الصقي رابط ملف في كل سطر (أو: الاسم | الرابط)</label><textarea id="bulkUrls" placeholder="لقب 1 | https://drive.google.com/file/d/XXXX/view"></textarea></div>
+        <button type="button" class="btn-primary" id="bulkImportBtn" style="margin-top:8px">استيراد وتحويل الروابط</button>
+      </div>
+      <div class="admin-list">${rows.length ? rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.image_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.image_url))}" alt="">` : `<div class="admin-thumb" style="display:grid;place-items:center;background:${safeHex(r.accent_color)};color:#fff;font-size:.7rem">${r.type}</div>`}<div><strong>${esc(r.name)}</strong> <span class="pill-status ${r.is_active ? "published" : "draft"}">${r.is_active ? "نشط" : "مخفي"}</span><div style="font-size:.78rem;color:var(--muted)">${r.type === "frame" ? "إطار" : (r.type === "title" ? "لقب" : "أفاتار")}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("") : `<p style="color:var(--muted)">لا توجد صور إطارات أو ألقاب بعد.</p>`}</div>`;
+    attachUpload("cosFile", "cosImg", "cosmetics");
+    document.getElementById("cosReset").onclick = () => { document.getElementById("cosForm").reset(); document.getElementById("cosId").value = ""; };
+    document.getElementById("cosForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("cosId").value, raw = document.getElementById("cosImg").value.trim();
+      const payload = { type:document.getElementById("cosType").value, name:document.getElementById("cosName").value.trim(), text_label:"", drive_source_url:raw.includes("drive.google.com") ? raw : "", image_url:normalizeDriveUrl(raw), sort_order:parseInt(document.getElementById("cosOrder").value, 10) || 0, is_active:document.getElementById("cosActive").checked };
+      const r = id ? await db.from("cosmetics").update(payload).eq("id", id) : await db.from("cosmetics").insert(payload);
+      if (r.error) { toast(r.error.message, "err"); return; }
+      toast("تم الحفظ!", "ok"); await loadCosmetics(); renderAccountBar(); adminCosmeticsTab(host);
+    };
+    document.getElementById("bulkImportBtn").onclick = async () => {
+      const lines = document.getElementById("bulkUrls").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) { toast("ألصقي رابطًا واحدًا على الأقل", "err"); return; }
+      const type = document.getElementById("bulkType").value, prefix = document.getElementById("bulkPrefix").value.trim() || "تصميم";
+      const inserts = lines.map((line, i) => {
+        const parts = line.split("|"), name = parts.length > 1 ? parts[0].trim() : `${prefix} ${i + 1}`, rawUrl = parts.length > 1 ? parts.slice(1).join("|").trim() : line;
+        return { type, name, text_label:"", drive_source_url:rawUrl, image_url:normalizeDriveUrl(rawUrl), is_active:true, sort_order:i + 1 };
+      });
+      const { error } = await db.from("cosmetics").insert(inserts);
+      if (error) { toast(error.message, "err"); return; }
+      toast(`تم استيراد ${inserts.length} صورة بنجاح!`, "ok"); await loadCosmetics(); adminCosmeticsTab(host);
+    };
+    host.querySelectorAll("[data-up]").forEach(b => b.onclick = () => swapOrder("cosmetics", rows, +b.dataset.up, -1));
+    host.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => swapOrder("cosmetics", rows, +b.dataset.dn, 1));
+    host.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+      const r = rows.find(x => x.id === b.dataset.edit);
+      document.getElementById("cosId").value = r.id; document.getElementById("cosType").value = r.type; document.getElementById("cosName").value = r.name;
+      document.getElementById("cosImg").value = r.drive_source_url || r.image_url || ""; document.getElementById("cosOrder").value = r.sort_order ?? 0; document.getElementById("cosActive").checked = Boolean(r.is_active);
+    });
+    host.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("تأكيد حذف هذا العنصر؟")) return; await db.from("cosmetics").delete().eq("id", b.dataset.del); await loadCosmetics(); renderAccountBar(); adminCosmeticsTab(host); });
+  }
+  async function adminSiteTab(host) {
+    const { data } = await db.from("site_settings").select("*").eq("key", "general").maybeSingle();
+    const val = data?.value || {};
+    host.innerHTML = `<form class="admin-panel-box" id="siteForm"><h3 style="margin:0 0 10px;font-family:var(--display)">نصوص الموقع الرئيسية والتواصل</h3>
+      <div class="field"><label>عنوان الموقع</label><input id="stTitle" type="text" value="${esc(val.title || "أرشيف تويستد وندرلاند العربي")}"></div>
+      <div class="field" style="margin-top:8px"><label>الوصف الفرعي</label><input id="stSub" type="text" value="${esc(val.subtitle || "")}"></div>
+      <div class="field" style="margin-top:8px"><label>رسالة الشكر في التذييل</label><input id="stThanks" type="text" value="${esc(val.footer_thanks || "")}"></div>
+      <div class="admin-grid-2" style="margin-top:8px">
+        <div class="field"><label>رابط X</label><input id="stX" type="url" value="${esc(val.social_x || "")}" dir="ltr"></div>
+        <div class="field"><label>رابط Instagram</label><input id="stIg" type="url" value="${esc(val.social_instagram || "")}" dir="ltr"></div>
+        <div class="field"><label>رابط Discord</label><input id="stDs" type="url" value="${esc(val.social_discord || "")}" dir="ltr"></div>
+      </div>
+      <button type="submit" class="btn-primary" style="margin-top:12px">حفظ إعدادات الموقع</button>
+    </form>
+    <div class="admin-panel-box"><h4 style="margin:0 0 8px">إدارة محتوى الأقسام الأخرى</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-soft" data-sec="anthology">الأنثولوجي</button><button type="button" class="btn-soft" data-sec="novels">الروايات الخفيفة</button><button type="button" class="btn-soft" data-sec="other">أعمال أخرى</button><button type="button" class="btn-soft" data-sec="about">عن الأرشيف</button></div></div>
+    <div id="siteSubContent"></div>`;
+    host.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => adminContentTab(document.getElementById("siteSubContent"), b.dataset.sec));
+    document.getElementById("siteForm").onsubmit = async e => {
+      e.preventDefault();
+      const value = { title:document.getElementById("stTitle").value.trim(), subtitle:document.getElementById("stSub").value.trim(), footer_thanks:document.getElementById("stThanks").value.trim(), social_x:document.getElementById("stX").value.trim(), social_instagram:document.getElementById("stIg").value.trim(), social_discord:document.getElementById("stDs").value.trim() };
+      const { error } = await db.from("site_settings").upsert({ key:"general", value });
+      if (error) toast(error.message, "err"); else { toast("تم حفظ محتوى الموقع!", "ok"); await reloadDynamicData(); }
+    };
+  }
 
-  const applySiteSettings = () => {
-    const s = state.siteSettings; if (!s) return;
-    if (s.title) {
-      document.title = s.title;
-      document.getElementById("siteTitle").textContent = `𑣲 ࣪ ˖ ${s.title} ꪮৎ`;
+  let currentId = null, activeCharDorm = "all", activeUpdateRegion = "en", favs = store.get("favs", []).filter(id => byId[id]);
+  const winDynamic = document.getElementById("winDynamic"), winEmptyWrap = document.getElementById("winEmptyWrap"), winSubs = document.getElementById("winSubs"), winComments = document.getElementById("winComments");
+
+  async function reloadDynamicData() {
+    if (!ready) { renderHomeMeta(); renderTimeline(); rebuildSearchIndex(); return; }
+    const [cR, uR, nR, sR] = await Promise.all([
+      db.from("characters").select("*").eq("status", "published").order("sort_order", { ascending:true }).order("name", { ascending:true }),
+      db.from("game_updates").select("*").eq("status", "published").order("sort_order", { ascending:true }).order("event_date", { ascending:false }),
+      db.from("content_items").select("*").eq("status", "published").order("sort_order", { ascending:true }).order("created_at", { ascending:true }),
+      db.from("site_settings").select("*").eq("key", "general").maybeSingle()
+    ]);
+    if (!cR.error && cR.data) state.characters = cR.data;
+    if (!uR.error && uR.data) state.gameUpdates = uR.data;
+    if (!nR.error && nR.data) state.contentItems = nR.data;
+    if (!sR.error && sR.data?.value) state.siteSettings = sR.data.value;
+    renderHomeMeta(); renderTimeline(); rebuildSearchIndex();
+  }
+  function renderHomeMeta() {
+    const s = state.siteSettings;
+    if (s) {
+      if (s.title) document.getElementById("siteTitle").textContent = `𑣲 ࣪ ˖ ${s.title} ꪮৎ`;
       if (s.subtitle) document.getElementById("siteSubtitle").textContent = deco(s.subtitle);
       if (s.footer_thanks) document.getElementById("footerThanks").textContent = s.footer_thanks;
       document.getElementById("footerSocials").innerHTML = [
@@ -1338,7 +1176,8 @@ window.TWST_CONFIG = {
   const themeBtn = document.getElementById("themeBtn"), themeMeta = document.querySelector('meta[name="theme-color"]');
   const applyTheme = (t, save) => { const root = document.documentElement; root.classList.add("theme-fade"); root.dataset.theme = t; const dark = t === "dark"; themeBtn.setAttribute("aria-pressed", String(dark)); themeBtn.setAttribute("aria-label", dark ? "تفعيل الوضع النهاري" : "تفعيل الوضع الليلي"); themeMeta.setAttribute("content", dark ? "#1c1612" : "#efe5d6"); if (save) try { localStorage.setItem("theme", t); } catch (e) {} clearTimeout(applyTheme.t); applyTheme.t = setTimeout(() => root.classList.remove("theme-fade"), 450); };
   applyTheme(document.documentElement.dataset.theme || "light", false);
-  themeBtn.onclick = () => { applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true); };
+  themeBtn.onclick = () => { applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true); themeBtn.classList.remove("swap"); void themeBtn.offsetWidth; themeBtn.classList.add("swap"); };
+  themeBtn.onanimationend = () => themeBtn.classList.remove("swap");
 
   const q = document.getElementById("q"), results = document.getElementById("results");
   let INDEX = [], hits = [], active = -1;
@@ -1426,105 +1265,22 @@ window.TWST_CONFIG = {
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), toTop = document.getElementById("toTop"), progress = document.getElementById("progress");
   const onScroll = () => { const max = document.documentElement.scrollHeight - innerHeight; progress.style.setProperty("--p", max > 0 ? Math.min(scrollY / max, 1) : 0); toTop.classList.toggle("show", scrollY > 300); };
   window.addEventListener("scroll", onScroll, { passive:true }); window.addEventListener("resize", onScroll); onScroll();
-  const SUIT_PALETTES = [
-    ["#f2d5be", "#c99770", "#9c6d4c"],
-    ["#edd9c7", "#bf9472", "#91694b"],
-    ["#f5e4d4", "#d4ac8a", "#a67d5d"],
-    ["#e8ceba", "#b88a68", "#8a6144"]
-  ];
-  let sparkSeq = 0;
-  const makeSparkSVG = (shapeIdx, pal) => {
-    const gid = "sg" + (++sparkSeq);
-    const [c1, c2, c3] = pal;
-    const shapes = [
-      // قلب ناعم ومنفوخ
-      `<path d="M12 20.6C10.8 19.6 3.4 13.7 3.4 8.2C3.4 5.2 5.7 3 8.4 3C10.1 3 11.4 3.9 12 5.1C12.6 3.9 13.9 3 15.6 3C18.3 3 20.6 5.2 20.6 8.2C20.6 13.7 13.2 19.6 12 20.6Z" fill="url(#${gid})" stroke="${c3}" stroke-width="0.9" stroke-linejoin="round"/><path d="M6.4 8.4C6.4 6.5 7.8 5.2 9.4 5.4" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-linecap="round"/>`,
-      // بستوني ناعم
-      `<path d="M12 2.6C12 2.6 4.2 9.4 4.2 13.6C4.2 16 6.1 17.6 8.3 17.6C9.7 17.6 10.9 16.9 11.4 15.9L10.3 20.4H13.7L12.6 15.9C13.1 16.9 14.3 17.6 15.7 17.6C17.9 17.6 19.8 16 19.8 13.6C19.8 9.4 12 2.6 12 2.6Z" fill="url(#${gid})" stroke="${c3}" stroke-width="0.9" stroke-linejoin="round"/><path d="M8.5 11C9.2 9 10.6 7.4 11.5 6.4" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.1" stroke-linecap="round"/>`,
-      // سباتي (نفل) ناعم
-      `<path d="M12 3.2C9.6 3.2 7.8 5 7.8 7.2C7.8 8.3 8.2 9.2 8.9 9.9C8.2 9.4 7.3 9.1 6.3 9.1C4.1 9.1 2.4 10.8 2.4 13C2.4 15.1 4.1 16.8 6.3 16.8C8.3 16.8 10 15.5 10.6 13.7L10.1 20.4H13.9L13.4 13.7C14 15.5 15.7 16.8 17.7 16.8C19.9 16.8 21.6 15.1 21.6 13C21.6 10.8 19.9 9.1 17.7 9.1C16.7 9.1 15.8 9.4 15.1 9.9C15.8 9.2 16.2 8.3 16.2 7.2C16.2 5 14.4 3.2 12 3.2Z" fill="url(#${gid})" stroke="${c3}" stroke-width="0.85" stroke-linejoin="round"/><circle cx="10.2" cy="6.6" r="1.1" fill="rgba(255,255,255,0.65)"/>`,
-      // ديناري ناعم بزوايا مستديرة
-      `<path d="M12 2.4L19.6 12L12 21.6L4.4 12Z" fill="url(#${gid})" stroke="${c3}" stroke-width="0.9" stroke-linejoin="round"/><path d="M8.6 11.4L11.8 6.5" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-linecap="round"/>`
-    ];
-    return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="${gid}" cx="35%" cy="28%" r="72%"><stop offset="0%" stop-color="${c1}"/><stop offset="65%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/></radialGradient></defs>${shapes[shapeIdx % 4]}</svg>`;
-  };
-  const makeSpark = (x, y, dx, dy, sz, i) => {
-    const s = document.createElement("span");
-    s.className = "spark";
-    s.setAttribute("aria-hidden", "true");
-    s.innerHTML = makeSparkSVG(i, SUIT_PALETTES[i % SUIT_PALETTES.length]);
-    s.style.left = x + "px";
-    s.style.top = y + "px";
-    s.style.setProperty("--dx", dx + "px");
-    s.style.setProperty("--dy", dy + "px");
-    s.style.setProperty("--sz", sz + "px");
-    s.style.setProperty("--rot", (Math.random() - 0.5) * 60 + "deg");
-    s.onanimationend = () => s.remove();
-    document.body.appendChild(s);
-  };
+  const SUITS = ["\u2665","\u2660","\u2663","\u2666"];
+  const SUIT_COLORS = ["#b08a6e", "#c29b78", "#cbb097", "#d7c3ae"];
+  const makeSpark = (x, y, dx, dy, sz, i, color) => { const s = document.createElement("span"); s.className = "spark"; s.setAttribute("aria-hidden", "true"); s.textContent = SUITS[i % SUITS.length] + "\uFE0E"; s.style.color = color || SUIT_COLORS[i % SUIT_COLORS.length]; s.style.left = x + "px"; s.style.top = y + "px"; s.style.setProperty("--dx", dx + "px"); s.style.setProperty("--dy", dy + "px"); s.style.setProperty("--sz", sz + "px"); s.style.setProperty("--rot", (Math.random() - .5) * 70 + "deg"); s.onanimationend = () => s.remove(); document.body.appendChild(s); };
   let riding = false;
   toTop.onclick = () => {
-    if (riding) return;
-    const sy = scrollY;
-    if (calm.matches || sy < 1) { window.scrollTo({ top:0, behavior:"instant" }); return; }
-    riding = true;
-    toTop.classList.add("riding");
-    const broom = document.createElement("div");
-    broom.className = "giant-broom-sweep";
-    broom.setAttribute("aria-hidden", "true");
-    broom.innerHTML = `<svg viewBox="0 0 560 120" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <linearGradient id="gbStick" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#d6ab82"/>
-          <stop offset="50%" stop-color="#a6744f"/>
-          <stop offset="100%" stop-color="#6e462b"/>
-        </linearGradient>
-        <linearGradient id="gbBristle" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#b88450"/>
-          <stop offset="45%" stop-color="#f0d3a5"/>
-          <stop offset="100%" stop-color="#c4915e"/>
-        </linearGradient>
-      </defs>
-      <!-- عصا المكنسة الأفقية الكبيرة -->
-      <rect x="130" y="48" width="405" height="22" rx="11" fill="url(#gbStick)" stroke="#633e25" stroke-width="2"/>
-      <circle cx="534" cy="59" r="14" fill="#855839" stroke="#5c3921" stroke-width="2"/>
-      <circle cx="530" cy="55" r="4" fill="rgba(255,235,210,0.45)"/>
-      <!-- الرباط -->
-      <rect x="118" y="34" width="22" height="50" rx="8" fill="#6e462b" stroke="#4f311c" stroke-width="2"/>
-      <!-- الشعيرات الكبيرة -->
-      <path d="M122 36 L22 14 C8 38 8 82 22 106 L122 84 Z" fill="url(#gbBristle)" stroke="#8c5f37" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M116 44 L24 30 M116 54 L16 50 M116 64 L16 70 M116 74 L24 90" stroke="#9e6d41" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
-    </svg>`;
-    document.body.appendChild(broom);
-    const dur = Math.min(1150, 750 + sy / 7), t0 = performance.now();
-    let n = 0;
-    const step = now => {
-      const t = Math.min((now - t0) / dur, 1);
-      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      const yOffset = -e * (innerHeight + 220);
-      const tilt = Math.sin(t * 14) * 3.5 * (1 - t);
-      broom.style.transform = `translateX(-50%) translateY(${yOffset}px) rotate(${tilt}deg)`;
-      window.scrollTo({ top: sy * (1 - e), behavior: "instant" });
-      if (n++ % 2 === 0 && t < 0.92) {
-        const bx = innerWidth * (0.2 + Math.random() * 0.6);
-        const by = innerHeight + yOffset + 80;
-        if (by > 20 && by < innerHeight) {
-          makeSpark(bx, by, (Math.random() - 0.5) * 70, 28 + Math.random() * 45, 16 + Math.random() * 12, n);
-        }
-      }
-      if (t < 1) requestAnimationFrame(step);
-      else { broom.remove(); toTop.classList.remove("riding"); riding = false; }
-    };
+    if (riding) return; const sy = scrollY; if (calm.matches || sy < 1) { window.scrollTo({ top:0, behavior:"instant" }); return; }
+    riding = true; const r = toTop.getBoundingClientRect(), x0 = r.left + r.width/2, y0 = r.top + r.height/2;
+    const b = document.createElement("span"); b.className = "broom-fly"; b.setAttribute("aria-hidden", "true"); b.innerHTML = toTop.innerHTML; b.style.left = x0 + "px"; b.style.top = y0 + "px"; document.body.appendChild(b); toTop.classList.add("riding");
+    const dur = Math.min(1000, 600 + sy / 8), t0 = performance.now(); let n = 0;
+    const step = now => { const t = Math.min((now - t0) / dur, 1), e = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2, wob = Math.sin(t * 16) * 7 * (1 - t), y = y0 - e * (y0 + 90); b.style.transform = `translate(${wob}px, ${y - y0}px) rotate(${wob * 1.6}deg)`; window.scrollTo({ top:sy * (1 - e), behavior:"instant" }); if (n++ % 2 === 0 && y > -20) makeSpark(x0 + wob, y + 24, (Math.random() - .5)*30, 26 + Math.random()*34, 10 + Math.random()*7, n, SUIT_COLORS[n % SUIT_COLORS.length]); if (t < 1) requestAnimationFrame(step); else { b.remove(); toTop.classList.remove("riding"); riding = false; } };
     requestAnimationFrame(step);
   };
   document.addEventListener("pointerdown", e => {
     if (calm.matches || !e.target.closest("a, button, summary, [role='button'], [role='option'], .card")) return;
-    const first = Math.floor(Math.random() * 4);
-    for (let i = 0; i < 8; i++) {
-      const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.45;
-      const dist = 28 + Math.random() * 28;
-      makeSpark(e.clientX, e.clientY, Math.cos(ang) * dist, Math.sin(ang) * dist, 18 + Math.random() * 10, first + i);
-    }
+    const first = Math.floor(Math.random() * SUITS.length);
+    for (let i = 0; i < 8; i++) { const ang = (Math.PI*2*i)/8 + Math.random()*.5, dist = 24 + Math.random()*24; makeSpark(e.clientX, e.clientY, Math.cos(ang)*dist, Math.sin(ang)*dist, 13 + Math.random()*9, first + i, SUIT_COLORS[(first + i) % SUIT_COLORS.length]); }
   });
 
   const reveals = document.querySelectorAll(".reveal");
