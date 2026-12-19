@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=3">
 <script>
 (function(){
   var saved=null;
@@ -253,13 +253,13 @@
 
 <button class="to-top" id="toTop" aria-label="العودة للأعلى">
   <svg class="heart-broom-btn" viewBox="0 0 64 64" aria-hidden="true">
-    <path class="hb-heart" d="M32 55.5S9.5 41.2 9.5 24.4C9.5 16.4 15.6 10.5 23 10.5c4.2 0 7.5 2.2 9 4.9 1.5-2.7 4.8-4.9 9-4.9 7.4 0 13.5 5.9 13.5 13.9 0 16.8-22.5 31.1-22.5 31.1Z"/>
-    <path class="hb-rim" d="M32 52.3S12.6 39.6 12.6 24.7c0-6.2 4.7-11 10.4-11 3.7 0 6.5 2.1 7.8 4.4l1.2 2.1 1.2-2.1c1.3-2.3 4.1-4.4 7.8-4.4 5.7 0 10.4 4.8 10.4 11 0 14.9-19.4 27.6-19.4 27.6Z"/>
+    <path class="hb-heart" fill="#fbf7f0" stroke="#b08a6e" stroke-width="2.2" d="M32 54C32 54 10 40 10 24C10 15.5 16.5 10 23.5 10C27.8 10 30.8 12.5 32 15.5C33.2 12.5 36.2 10 40.5 10C47.5 10 54 15.5 54 24C54 40 32 54 32 54Z"/>
+    <path class="hb-rim" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.4" stroke-linecap="round" d="M15.5 21.5Q17 15.5 22.5 15"/>
     <g class="hb-broom">
-      <path d="M21 40.5L36.5 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M34.2 23.8l4.5 4.5" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M36.5 25c2.8-2.4 7.8-4.2 10.8-2.3-1.4 1.8-2.1 3.3-2.2 4.5 1.8-.3 3.4-1 4.8-2.1-.6 3.5-4.3 7.6-9.1 7.6-1.9 0-3.2-.8-4.3-1.9Z" fill="var(--accent)" fill-opacity=".28" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M39 27.8l4.5-2.6M40.4 29.8l4.8-1.4" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" opacity=".7"/>
+      <path d="M18 33L34 27.5" stroke="#7c5b44" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="32.5" y="24.5" width="3.5" height="6" rx="1.5" transform="rotate(-18 34.2 27.5)" fill="#c9786e"/>
+      <path d="M35 27.5Q41 21 46.5 22.5Q44.5 26 47 28Q44.5 30.5 46.5 34Q40 35 35 29.5Z" fill="#e5c496" stroke="#7c5b44" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M37.5 27.5L44.5 25.5M37.5 29.5L44.5 31" stroke="#8b664b" stroke-width="1.15" stroke-linecap="round" opacity=".7"/>
     </g>
   </svg>
 </button>
@@ -1186,297 +1186,7 @@ function openAuth(mode = "login") {
       const r = rows.find(x => x.id === b.dataset.edit); if (!r) return;
       document.getElementById("guId").value = r.id; document.getElementById("guRegion").value = r.region; document.getElementById("guDate").value = r.event_date; document.getElementById("guTitle").value = r.title; document.getElementById("guUrl").value = r.external_url || "";
       document.getElementById("guImg").value = r.image_url || ""; document.getElementById("guImg").dispatchEvent(new Event("input"));
-      document.getElementById("guStatus").value = r.status; document.getElementById("guSum").value = r.summary || ""; document.getElementById("guBody").value = r.body || "";
-      form.hidden = false; document.getElementById("guFormHeading").textContent = "تعديل: " + r.title; form.scrollIntoView({ behavior:"smooth", block:"nearest" });
-    });
-    host.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("تأكيد حذف هذا التحديث؟")) return; await db.from("game_updates").delete().eq("id", b.dataset.del); await reloadDynamicData(); adminUpdatesTab(host); });
-  }
-
-  async function adminCommentsTab(host) {
-    const { data, error } = await db.from("comments").select("*, author:profiles!comments_author_id_fkey(*)").eq("is_deleted", false).order("created_at", { ascending:false }).limit(80);
-    if (error) { host.innerHTML = `<p style="color:var(--danger)">تعذّر تحميل التعليقات.</p>`; return; }
-    const rows = data || [], q = norm(admState.cmtSearch);
-    const filtered = rows.filter(c => !q || norm(c.body).includes(q) || norm(c.author?.display_name || "").includes(q));
-    const targetName = c => {
-      if (c.target_type === "character") { const ch = getCharsList().find(x => x.slug === c.target_id || x.id === c.target_id); return "شخصية: " + (ch?.name || c.target_id); }
-      if (c.target_type === "content") { const it = state.contentItems.find(x => x.id === c.target_id); return "عمل: " + (it?.title || "عنصر"); }
-      if (c.target_type === "game_update") { const u = state.gameUpdates.find(x => x.id === c.target_id); return "تحديث: " + (u?.title || "تحديث"); }
-      if (c.target_id === "game-updates-en") return "قسم: التحديثات EN";
-      if (c.target_id === "game-updates-jp") return "قسم: التحديثات JP";
-      return "قسم: " + (byId[c.target_id]?.name || c.target_id);
-    };
-    host.innerHTML = `
-      <div class="admin-toolbar">
-        <input type="search" id="cmtSearch" value="${esc(admState.cmtSearch)}" placeholder="ابحثي في نص التعليق أو اسم الكاتبة...">
-        <span style="font-size:.82rem;color:var(--muted)">أحدث ${filtered.length.toLocaleString("ar")} تعليق</span>
-      </div>
-      <div class="admin-list">${filtered.length ? filtered.map(c => {
-        const a = c.author || { id:c.author_id, display_name:"زائرة" };
-        return `<div class="admin-row">
-          <div class="admin-row-info">${renderMiniAvatar(a)}
-            <div style="min-width:0">
-              <strong>${esc(a.display_name || "زائرة")}</strong> <small style="color:var(--muted)">· ${relTime(c.created_at)} · ${esc(targetName(c))}</small>
-              <div style="font-size:.86rem;margin-top:3px;word-break:break-word">${esc(c.body)}</div>
-              <small style="color:var(--muted)">♥ ${(c.likes_count || 0).toLocaleString("ar")}</small>
-            </div>
-          </div>
-          <div class="admin-row-actions">
-            <button type="button" class="btn-soft" data-go-cmt="${esc(c.id)}">عرض</button>
-            <button type="button" class="btn-danger" data-del-cmt="${esc(c.id)}">حذف</button>
-          </div>
-        </div>`;
-      }).join("") : `<p style="color:var(--muted);text-align:center;padding:18px">لا توجد تعليقات مطابقة.</p>`}</div>`;
-    document.getElementById("cmtSearch").oninput = e => { admState.cmtSearch = e.target.value; adminCommentsTab(host); };
-    host.querySelectorAll("[data-go-cmt]").forEach(b => b.onclick = () => {
-      const c = rows.find(x => x.id === b.dataset.goCmt); if (!c) return;
-      adminWin.close();
-      jumpToNotification({ target_type:c.target_type, target_id:c.target_id, comment_id:c.id });
-    });
-    host.querySelectorAll("[data-del-cmt]").forEach(b => b.onclick = async () => {
-      if (!confirm("تأكيد حذف هذا التعليق نهائيًا؟")) return;
-      const { error:de } = await db.from("comments").delete().eq("id", b.dataset.delCmt);
-      if (de) toast("تعذّر الحذف: " + de.message, "err"); else { toast("تم حذف التعليق"); adminCommentsTab(host); }
-    });
-  }
-
-  async function adminProfilesTab(host) {
-    const { data } = await db.from("profiles").select("*").order("created_at", { ascending:false });
-    const rows = data || [], frames = state.cosmetics.filter(c => c.type === "frame"), titles = state.cosmetics.filter(c => c.type === "title");
-    const q = norm(admState.profSearch);
-    const filtered = rows.filter(p => !q || norm(p.display_name || "").includes(q) || norm(p.member_code || "").includes(q));
-    host.innerHTML = `
-      <div class="admin-toolbar">
-        <input type="search" id="profSearch" value="${esc(admState.profSearch)}" placeholder="ابحثي باسم العضوة أو #الكود...">
-        <span style="font-size:.82rem;color:var(--muted)">إجمالي الحسابات: <strong>${rows.length.toLocaleString("ar")}</strong></span>
-      </div>
-      <div class="admin-list">${filtered.map(p => `<div class="admin-row"><div class="admin-row-info">${renderMiniAvatar(p)}<div><strong>${esc(p.display_name)}</strong> <small dir="ltr">${esc(p.member_code)}</small> ${p.is_banned ? `<span class="pill-status draft">موقوفة</span>` : ""}<div style="font-size:.78rem;color:var(--muted)">${esc(p.bio || "بدون نبذة")} · زيارات: ${(p.visits_count || 1).toLocaleString("ar")}</div></div></div>
-      <div class="admin-row-actions">
-        <select data-pf-frame="${esc(p.id)}" title="تعيين إطار"><option value="">— إطار —</option>${frames.map(f => `<option value="${esc(f.id)}" ${p.frame_id === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select>
-        <select data-pf-title="${esc(p.id)}" title="تعيين لقب"><option value="">— لقب —</option>${titles.map(t => `<option value="${esc(t.id)}" ${p.title_id === t.id ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>
-        <button type="button" class="btn-soft" data-view-p="${esc(p.id)}">عرض</button>
-        <button type="button" class="${p.is_banned ? "btn-primary" : "btn-danger"}" data-ban-p="${esc(p.id)}" data-cur="${p.is_banned ? "1" : "0"}">${p.is_banned ? "إلغاء الإيقاف" : "إيقاف"}</button>
-      </div></div>`).join("")}</div>`;
-    document.getElementById("profSearch").oninput = e => { admState.profSearch = e.target.value; adminProfilesTab(host); };
-    host.querySelectorAll("[data-view-p]").forEach(b => b.onclick = () => openProfile(b.dataset.viewP, false));
-    host.querySelectorAll("[data-pf-frame]").forEach(s => s.onchange = async () => { await db.from("profiles").update({ frame_id:s.value || null }).eq("id", s.dataset.pfFrame); state.profileCache.delete(s.dataset.pfFrame); toast("تم تحديث الإطار", "ok"); });
-    host.querySelectorAll("[data-pf-title]").forEach(s => s.onchange = async () => { await db.from("profiles").update({ title_id:s.value || null }).eq("id", s.dataset.pfTitle); state.profileCache.delete(s.dataset.pfTitle); toast("تم تحديث اللقب", "ok"); });
-    host.querySelectorAll("[data-ban-p]").forEach(b => b.onclick = async () => { const nx = b.dataset.cur !== "1"; await db.from("profiles").update({ is_banned:nx }).eq("id", b.dataset.banP); toast(nx ? "تم إيقاف الحساب" : "تم إلغاء الإيقاف"); adminProfilesTab(host); });
-  }
-
-  async function adminCosmeticsTab(host) {
-    const { data } = await db.from("cosmetics").select("*").order("type").order("sort_order", { ascending:true });
-    const rows = data || []; state.cosmetics = rows;
-    const filtered = admState.cosType === "all" ? rows : rows.filter(r => r.type === admState.cosType);
-    host.innerHTML = `<div class="notice-box"><strong>مجلدات Google Drive الخاصة بكِ:</strong><br>تأكدي أن مشاركة الملفات على <em>«أي شخص لديه الرابط»</em>، ثم ألصقي روابط الصور أدناه ليتم تحويلها تلقائيًا (أو ارفعي مباشرة من جهازكِ).<div class="drive-links-bar">${(cfg.DRIVE_FOLDERS || []).map(f => `<a class="btn-soft" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.label)} ↗</a>`).join("")}</div></div>
-      <div class="admin-toolbar">
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="tab-btn ${admState.cosType === "all" ? "active" : ""}" data-ctype="all">الكل (${rows.length})</button>
-          <button type="button" class="tab-btn ${admState.cosType === "frame" ? "active" : ""}" data-ctype="frame">إطارات</button>
-          <button type="button" class="tab-btn ${admState.cosType === "title" ? "active" : ""}" data-ctype="title">ألقاب</button>
-          <button type="button" class="tab-btn ${admState.cosType === "avatar" ? "active" : ""}" data-ctype="avatar">أفاتار</button>
-        </div>
-        <button type="button" class="btn-primary" id="cosNewBtn">+ إضافة إطار / لقب / أفاتار</button>
-      </div>
-      <form class="admin-panel-box" id="cosForm" hidden>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;font-family:var(--display)" id="cosFormHeading">إضافة / تعديل زينة</h3><button type="button" class="btn-soft" id="cosCloseForm">إغلاق</button></div>
-        <input type="hidden" id="cosId">
-        <div class="admin-grid-2">
-          <div class="field"><label>النوع</label><select id="cosType"><option value="frame">إطار (صورة)</option><option value="title">لقب (صورة)</option><option value="avatar">أفاتار (صورة)</option></select></div>
-          <div class="field"><label>الاسم</label><input id="cosName" type="text" required placeholder="مثال: لقب هارتسلابيول"></div>
-          <div class="field"><label>رابط الصورة (يدعم Drive) أو الرفع من الجهاز</label><div class="upload-inline"><img id="cosPrev" class="admin-thumb" alt="" hidden><input id="cosImg" type="url" required><input id="cosFile" type="file" accept="image/*" style="max-width:175px"></div></div>
-          <div class="field"><label>الترتيب</label><input id="cosOrder" type="text" value="0"></div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><label style="font-size:.84rem"><input id="cosActive" type="checkbox" checked> متاح للزائرات</label><button type="submit" class="btn-primary">حفظ العنصر</button><button type="button" class="btn-soft" id="cosReset">تفريغ</button></div>
-      </form>
-      <details class="admin-panel-box"><summary style="cursor:pointer;font-weight:700">استيراد دفعة روابط صور من Google Drive دفعة واحدة</summary>
-        <div class="admin-grid-2" style="margin-top:10px">
-          <div class="field"><label>نوع الصور</label><select id="bulkType"><option value="frame">إطارات</option><option value="title">ألقاب (صور)</option><option value="avatar">أفاتارات</option></select></div>
-          <div class="field"><label>بادئة الاسم</label><input id="bulkPrefix" type="text" value="تصميم"></div>
-        </div>
-        <div class="field" style="margin-top:8px"><label>الصقي رابط ملف في كل سطر (أو: الاسم | الرابط)</label><textarea id="bulkUrls" placeholder="لقب 1 | https://drive.google.com/file/d/XXXX/view"></textarea></div>
-        <button type="button" class="btn-primary" id="bulkImportBtn" style="margin-top:8px">استيراد وتحويل الروابط</button>
-      </details>
-      <div class="admin-list">${filtered.length ? filtered.map(r => {
-        const i = rows.indexOf(r);
-        return `<div class="admin-row"><div class="admin-row-info">${r.image_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.image_url))}" alt="">` : `<div class="admin-thumb" style="display:grid;place-items:center;background:${safeHex(r.accent_color)};color:#fff;font-size:.7rem">${r.type}</div>`}<div><strong>${esc(r.name)}</strong> <button type="button" class="pill-status ${r.is_active ? "published" : "draft"}" data-toggle-cos="${esc(r.id)}">${r.is_active ? "نشط" : "مخفي"}</button><div style="font-size:.78rem;color:var(--muted)">${r.type === "frame" ? "إطار" : (r.type === "title" ? "لقب" : "أفاتار")}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`;
-      }).join("") : `<p style="color:var(--muted);text-align:center">لا توجد عناصر في هذا التصنيف.</p>`}</div>`;
-    const form = document.getElementById("cosForm");
-    attachUpload("cosFile", "cosImg", "cosmetics", "cosPrev");
-    host.querySelectorAll("[data-ctype]").forEach(b => b.onclick = () => { admState.cosType = b.dataset.ctype; adminCosmeticsTab(host); });
-    document.getElementById("cosCloseForm").onclick = () => form.hidden = true;
-    document.getElementById("cosReset").onclick = () => { form.reset(); document.getElementById("cosId").value = ""; document.getElementById("cosPrev").hidden = true; };
-    document.getElementById("cosNewBtn").onclick = () => { document.getElementById("cosReset").click(); form.hidden = false; document.getElementById("cosFormHeading").textContent = "إضافة عنصر زينة جديد"; form.scrollIntoView({ behavior:"smooth", block:"nearest" }); };
-    form.onsubmit = async e => {
-      e.preventDefault();
-      const id = document.getElementById("cosId").value, raw = document.getElementById("cosImg").value.trim();
-      const payload = { type:document.getElementById("cosType").value, name:document.getElementById("cosName").value.trim(), text_label:"", drive_source_url:raw.includes("drive.google.com") ? raw : "", image_url:normalizeDriveUrl(raw), sort_order:parseInt(document.getElementById("cosOrder").value, 10) || 0, is_active:document.getElementById("cosActive").checked };
-      const r = id ? await db.from("cosmetics").update(payload).eq("id", id) : await db.from("cosmetics").insert(payload);
-      if (r.error) { toast(r.error.message, "err"); return; }
-      toast("تم الحفظ!", "ok"); await loadCosmetics(); renderAccountBar(); adminCosmeticsTab(host);
-    };
-    host.querySelectorAll("[data-toggle-cos]").forEach(b => b.onclick = async () => {
-      const r = rows.find(x => x.id === b.dataset.toggleCos); if (!r) return;
-      await db.from("cosmetics").update({ is_active:!r.is_active }).eq("id", r.id);
-      await loadCosmetics(); renderAccountBar(); adminCosmeticsTab(host);
-    });
-    document.getElementById("bulkImportBtn").onclick = async () => {
-      const lines = document.getElementById("bulkUrls").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (!lines.length) { toast("ألصقي رابطًا واحدًا على الأقل", "err"); return; }
-      const type = document.getElementById("bulkType").value, prefix = document.getElementById("bulkPrefix").value.trim() || "تصميم";
-      const inserts = lines.map((line, i) => {
-        const parts = line.split("|"), name = parts.length > 1 ? parts[0].trim() : `${prefix} ${i + 1}`, rawUrl = parts.length > 1 ? parts.slice(1).join("|").trim() : line;
-        return { type, name, text_label:"", drive_source_url:rawUrl, image_url:normalizeDriveUrl(rawUrl), is_active:true, sort_order:i + 1 };
-      });
-      const { error } = await db.from("cosmetics").insert(inserts);
-      if (error) { toast(error.message, "err"); return; }
-      toast(`تم استيراد ${inserts.length} صورة بنجاح!`, "ok"); await loadCosmetics(); adminCosmeticsTab(host);
-    };
-    host.querySelectorAll("[data-up]").forEach(b => b.onclick = () => swapOrder("cosmetics", rows, +b.dataset.up, -1));
-    host.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => swapOrder("cosmetics", rows, +b.dataset.dn, 1));
-    host.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
-      const r = rows.find(x => x.id === b.dataset.edit); if (!r) return;
-      document.getElementById("cosId").value = r.id; document.getElementById("cosType").value = r.type; document.getElementById("cosName").value = r.name;
-      document.getElementById("cosImg").value = r.drive_source_url || r.image_url || ""; document.getElementById("cosImg").dispatchEvent(new Event("input"));
-      document.getElementById("cosOrder").value = r.sort_order ?? 0; document.getElementById("cosActive").checked = Boolean(r.is_active);
-      form.hidden = false; document.getElementById("cosFormHeading").textContent = "تعديل: " + r.name; form.scrollIntoView({ behavior:"smooth", block:"nearest" });
-    });
-    host.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("تأكيد حذف هذا العنصر؟")) return; await db.from("cosmetics").delete().eq("id", b.dataset.del); await loadCosmetics(); renderAccountBar(); adminCosmeticsTab(host); });
-  }
-
-  async function adminSiteTab(host) {
-    const { data } = await db.from("site_settings").select("*").eq("key", "general").maybeSingle();
-    const val = data?.value || {};
-    const saveSiteValue = async (patch) => {
-      const merged = { ...val, ...patch };
-      const { error } = await db.from("site_settings").upsert({ key:"general", value:merged });
-      if (error) { toast(error.message, "err"); return false; }
-      state.siteSettings = merged;
-      applySiteSettings();
-      toast("تم حفظ إعدادات الموقع وتطبيقها فورًا!", "ok");
-      return true;
-    };
-    host.innerHTML = `
-      <div class="admin-subtabs">
-        <button type="button" class="tab-btn ${admState.siteSub === "general" ? "active" : ""}" data-ssub="general">النصوص والصور والزخارف</button>
-        <button type="button" class="tab-btn ${admState.siteSub === "sections" ? "active" : ""}" data-ssub="sections">الأقسام والبطاقات (${SECTIONS.length})</button>
-        <button type="button" class="tab-btn ${admState.siteSub === "drive" ? "active" : ""}" data-ssub="drive">مجلدات Google Drive</button>
-      </div>
-      <div id="siteSubHost"></div>`;
-    host.querySelectorAll("[data-ssub]").forEach(b => b.onclick = () => { admState.siteSub = b.dataset.ssub; adminSiteTab(host); });
-    const sh = document.getElementById("siteSubHost");
-
-    if (admState.siteSub === "general") {
-      sh.innerHTML = `<form class="admin-panel-box" id="siteForm">
-        <h3 style="margin:0 0 12px;font-family:var(--display)">الهوية والنصوص والصور العامة</h3>
-        <div class="admin-grid-2">
-          <div class="field"><label>اسم الموقع الرئيسي</label><input id="stTitle" type="text" value="${esc(val.title || "أرشيف تويستد وندرلاند العربي")}"></div>
-          <div class="field"><label>عنوان تبويب المتصفح</label><input id="stDocTitle" type="text" value="${esc(val.doc_title || val.title || "أرشيف تويستد وندرلاند العربي")}"></div>
-          <div class="field"><label>الوصف الفرعي</label><input id="stSub" type="text" value="${esc(val.subtitle || "مساحة تجمع إصدارات تويستد وندرلاند باللغة العربية")}"></div>
-          <div class="field"><label>عنوان شبكة الأقسام</label><input id="stSecHead" type="text" value="${esc(val.sections_heading || "أقسام الأرشيف")}"></div>
-          <div class="field"><label>عنوان قسم التحديثات</label><input id="stUpdHead" type="text" value="${esc(val.updates_heading || "آخر التحديثات")}"></div>
-          <div class="field"><label>أيام ظهور شارة «جديد»</label><input id="stNewDays" type="text" value="${esc(val.new_days ?? cfg.NEW_DAYS ?? 14)}"></div>
-        </div>
-        <div class="admin-panel-box" style="margin-top:12px;background:var(--soft)">
-          <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;cursor:pointer"><input id="stUseDeco" type="checkbox" ${val.use_deco !== false ? "checked" : ""}> تفعيل الزخارف التلقائية حول عناوين الأقسام والقائمة</label>
-          <div class="admin-grid-2" style="margin-top:8px">
-            <div class="field"><label>زخرفة البداية</label><input id="stDecoP" type="text" value="${esc(val.deco_prefix ?? "𖹭 ֶָ֢ ")}"></div>
-            <div class="field"><label>زخرفة النهاية</label><input id="stDecoS" type="text" value="${esc(val.deco_suffix ?? " 🗝️   ͡꒱ ۫")}"></div>
-          </div>
-        </div>
-        <div class="admin-grid-2" style="margin-top:8px">
-          <div class="field"><label>صورة البانر المخصصة (تتجاوز banner.png)</label><div class="upload-inline"><img id="stBannerPrev" class="admin-thumb" alt="" hidden><input id="stBanner" type="url" value="${esc(val.banner_url || "")}"><input id="stBannerFile" type="file" accept="image/*" style="max-width:175px"></div></div>
-          <div class="field"><label>صورة الخلفية المخصصة (تتجاوز bg.jpg)</label><div class="upload-inline"><img id="stBgPrev" class="admin-thumb" alt="" hidden><input id="stBg" type="url" value="${esc(val.bg_url || "")}"><input id="stBgFile" type="file" accept="image/*" style="max-width:175px"></div></div>
-        </div>
-        <div class="field" style="margin-top:8px"><label>رسالة الشكر في التذييل</label><input id="stThanks" type="text" value="${esc(val.footer_thanks || "شكرًا لكل من ساهمت في ترجمة وتحرير ونشر هذا الأرشيف")}"></div>
-        <div class="admin-grid-2" style="margin-top:8px">
-          <div class="field"><label>النص السفلي في التذييل</label><input id="stFooterHome" type="text" value="${esc(val.footer_home || "أرشيف تويستد وندرلاند العربي")}"></div>
-          <div class="field"><label>سطر الحقوق</label><input id="stCopy" type="text" value="${esc(val.footer_copy || "أرشيف معجبات غير رسمي")}"></div>
-        </div>
-        <div class="admin-grid-2" style="margin-top:8px">
-          <div class="field"><label>رابط X</label><input id="stX" type="url" value="${esc(val.social_x || "")}" dir="ltr"></div>
-          <div class="field"><label>رابط Instagram</label><input id="stIg" type="url" value="${esc(val.social_instagram || "")}" dir="ltr"></div>
-          <div class="field"><label>رابط Discord</label><input id="stDs" type="url" value="${esc(val.social_discord || "")}" dir="ltr"></div>
-        </div>
-        <button type="submit" class="btn-primary" style="margin-top:14px">حفظ كل التغييرات</button>
-      </form>`;
-      attachUpload("stBannerFile", "stBanner", "site", "stBannerPrev");
-      attachUpload("stBgFile", "stBg", "site", "stBgPrev");
-      document.getElementById("siteForm").onsubmit = async e => {
-        e.preventDefault();
-        await saveSiteValue({
-          title:document.getElementById("stTitle").value.trim(),
-          doc_title:document.getElementById("stDocTitle").value.trim(),
-          subtitle:document.getElementById("stSub").value.trim(),
-          sections_heading:document.getElementById("stSecHead").value.trim(),
-          updates_heading:document.getElementById("stUpdHead").value.trim(),
-          new_days:Math.max(1, parseInt(document.getElementById("stNewDays").value, 10) || 14),
-          use_deco:document.getElementById("stUseDeco").checked,
-          deco_prefix:document.getElementById("stDecoP").value,
-          deco_suffix:document.getElementById("stDecoS").value,
-          banner_url:normalizeDriveUrl(document.getElementById("stBanner").value),
-          bg_url:normalizeDriveUrl(document.getElementById("stBg").value),
-          footer_thanks:document.getElementById("stThanks").value.trim(),
-          footer_home:document.getElementById("stFooterHome").value.trim(),
-          footer_copy:document.getElementById("stCopy").value.trim(),
-          social_x:document.getElementById("stX").value.trim(),
-          social_instagram:document.getElementById("stIg").value.trim(),
-          social_discord:document.getElementById("stDs").value.trim()
-        });
-      };
-    } else if (admState.siteSub === "sections") {
-      sh.innerHTML = `<form id="secEditForm"><p style="color:var(--muted);font-size:.86rem;margin-top:0">عدّلي أسماء الأقسام الظاهرة في القائمة الرئيسية والبطاقات والفهرس الجانبي، أو تحكمي في حالة توفر كل قسم:</p>
-        ${SECTIONS.map(s => `<div class="admin-panel-box" data-sec-box="${esc(s.id)}">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <strong style="font-family:var(--display);font-size:1.1rem">${esc(s.name)}</strong>
-            <small dir="ltr" style="color:var(--muted)">#${esc(s.id)}</small>
-          </div>
-          <div class="admin-grid-2">
-            <div class="field"><label>اسم القسم</label><input data-f="name" type="text" value="${esc(s.name)}" required></div>
-            <div class="field"><label>حالة البطاقة في الرئيسية</label><select data-f="status_mode">
-              <option value="auto" ${s.status_mode === "auto" ? "selected" : ""}>تلقائي (حسب وجود محتوى)</option>
-              <option value="live" ${s.status_mode === "live" ? "selected" : ""}>متاح دائمًا</option>
-              <option value="soon" ${s.status_mode === "soon" ? "selected" : ""}>قريبًا دائمًا</option>
-            </select></div>
-            <div class="field"><label>الوصف المختصر</label><input data-f="lead" type="text" value="${esc(s.lead)}"></div>
-            <div class="field"><label>رسالة الفراغ</label><input data-f="empty" type="text" value="${esc(s.empty)}"></div>
-          </div>
-          <div class="field" style="margin-top:8px"><label>الأقسام الفرعية (سطر لكل قسم فرعي)</label><textarea data-f="subs" style="min-height:60px">${esc((s.subs || []).join("\n"))}</textarea></div>
-        </div>`).join("")}
-        <button type="submit" class="btn-primary">حفظ إعدادات كل الأقسام</button>
-      </form>`;
-      document.getElementById("secEditForm").onsubmit = async e => {
-        e.preventDefault();
-        const sections = {};
-        sh.querySelectorAll("[data-sec-box]").forEach(box => {
-          const id = box.dataset.secBox;
-          sections[id] = {
-            name:box.querySelector('[data-f="name"]').value.trim(),
-            status_mode:box.querySelector('[data-f="status_mode"]').value,
-            lead:box.querySelector('[data-f="lead"]').value.trim(),
-            empty:box.querySelector('[data-f="empty"]').value.trim(),
-            subs:box.querySelector('[data-f="subs"]').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean)
-          };
-        });
-        await saveSiteValue({ sections });
-      };
-    } else {
-      const list = Array.isArray(val.drive_folders) && val.drive_folders.length ? val.drive_folders : (cfg.DRIVE_FOLDERS || []);
-      sh.innerHTML = `<form class="admin-panel-box" id="drvForm">
-        <h3 style="margin:0 0 8px;font-family:var(--display)">مجلدات Google Drive السريعة</h3>
-        <p style="font-size:.84rem;color:var(--muted);margin:0 0 10px">اكتبي مجلدًا في كل سطر بالصيغة: <code>الاسم | الرابط</code></p>
-        <div class="field"><textarea id="drvLines" style="min-height:130px" dir="ltr">${esc(list.map(x => `${x.label} | ${x.url}`).join("\n"))}</textarea></div>
-        <button type="submit" class="btn-primary" style="margin-top:10px">حفظ روابط المجلدات</button>
-      </form>`;
-      document.getElementById("drvForm").onsubmit = async e => {
-        e.preventDefault();
-        const drive_folders = document.getElementById("drvLines").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map((line, i) => {
-          const [lbl, ...rest] = line.split("|");
-          return rest.length ? { label:lbl.trim(), url:rest.join("|").trim() } : { label:`مجلد Drive (${i + 1})`, url:lbl.trim() };
-        }).filter(x => safeUrl(x.url));
-        await saveSiteValue({ drive_folders });
-      };
-    }
-  }
+      document.getElementById("guStatus").val
 let currentId = null, activeCharDorm = "all", activeUpdateRegion = "en", favs = store.get("favs", []).filter(id => byId[id]);
   const winDynamic = document.getElementById("winDynamic"), winEmptyWrap = document.getElementById("winEmptyWrap"), winSubs = document.getElementById("winSubs"), winComments = document.getElementById("winComments");
 
@@ -1792,7 +1502,7 @@ let currentId = null, activeCharDorm = "all", activeUpdateRegion = "en", favs = 
     `<svg viewBox="0 0 32 32"><path fill="url(#suitG3)" stroke="rgba(255,255,255,.72)" stroke-width="1.2" stroke-linejoin="round" d="M16 3.4C18.6 9.1 22.9 13.4 28.6 16 22.9 18.6 18.6 22.9 16 28.6 13.4 22.9 9.1 18.6 3.4 16 9.1 13.4 13.4 9.1 16 3.4Z"/><ellipse cx="13.8" cy="11.6" rx="2.1" ry="1.15" transform="rotate(-36 13.8 11.6)" fill="rgba(255,255,255,.6)"/></svg>`
   ];
 
-  const BROOM_FLY_SVG = `<svg viewBox="0 0 220 76" aria-hidden="true">
+  const BROOM_FLY_SVG = `<svg viewBox="0 0 260 90" aria-hidden="true">
     <defs>
       <linearGradient id="brWood" x1="0%" y1="0%" x2="100%" y2="0%">
         <stop offset="0%" stop-color="#7c5b44"/><stop offset="50%" stop-color="#b48a68"/><stop offset="100%" stop-color="#8b664b"/>
@@ -1801,14 +1511,15 @@ let currentId = null, activeCharDorm = "all", activeUpdateRegion = "en", favs = 
         <stop offset="0%" stop-color="#f3dfc0"/><stop offset="60%" stop-color="#d7b183"/><stop offset="100%" stop-color="#b3885b"/>
       </linearGradient>
     </defs>
-    <path d="M14 40c44-5 92-4 138-2" stroke="url(#brWood)" stroke-width="8.5" stroke-linecap="round" fill="none"/>
-    <path d="M18 38.2c42-4.2 88-3.5 130-1.8" stroke="rgba(255,250,240,.42)" stroke-width="2" stroke-linecap="round" fill="none"/>
-    <path d="M138 41v7" stroke="#c99f72" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M138 55.5s-5.2-3.4-5.2-6.8c0-1.9 1.5-3.2 3.2-3.2 1 0 1.6.6 2 1.2.4-.6 1-1.2 2-1.2 1.7 0 3.2 1.3 3.2 3.2 0 3.4-5.2 6.8-5.2 6.8Z" fill="#d99086" stroke="#fbf7f0" stroke-width="1"/>
-    <path d="M149 38c9-12 31-24 58-22-9 6-14 11-16 15 9-1 17 1 23 5-8 3-15 6-22 7 7 3 13 8 18 14-14 4-43 3-61-14Z" fill="url(#brStraw)" stroke="#7c5b44" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M156 35c14-7 30-11 43-10M157 40c16 0 33 1 47 4M155 44c13 6 27 10 39 10" stroke="#8b664b" stroke-width="1.5" stroke-linecap="round" opacity=".65" fill="none"/>
-    <rect x="144" y="30" width="9" height="17" rx="4" fill="#c9786e" stroke="#fbf7f0" stroke-width="1.4"/>
-    <path d="M148.5 31v15" stroke="#f7e2c4" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M16 47Q95 43 172 45" stroke="url(#brWood)" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M22 45Q95 41.5 166 43.5" stroke="rgba(255,248,236,.45)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <circle cx="16" cy="47" r="5" fill="#9a7254" stroke="#6f4f38" stroke-width="1.5"/>
+    <path d="M154 47L154 57" stroke="#cfa376" stroke-width="2" stroke-linecap="round"/>
+    <path d="M154 68C154 68 147 63.5 147 59.5C147 57.2 148.8 55.6 151 55.6C152.4 55.6 153.4 56.4 154 57.4C154.6 56.4 155.6 55.6 157 55.6C159.2 55.6 161 57.2 161 59.5C161 63.5 154 68 154 68Z" fill="#d99086" stroke="#fbf7f0" stroke-width="1.3"/>
+    <path d="M170 40C186 24 214 17 244 21C236 28 232 32 230 35C238 35 245 38 249 42C242 45 236 47 229 48C236 51 242 56 246 63C222 71 190 67 170 50Z" fill="url(#brStraw)" stroke="#7c5b44" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M178 39C196 30 214 27 232 28M179 45C198 43 218 42 237 43M178 50C196 55 214 58 232 58" stroke="#8b664b" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".6"/>
+    <rect x="164" y="36" width="11" height="18" rx="4.5" fill="#c9786e" stroke="#fbf7f0" stroke-width="1.5"/>
+    <line x1="169.5" y1="37" x2="169.5" y2="53" stroke="#f7e2c4" stroke-width="1.6" stroke-linecap="round"/>
   </svg>`;
 
   const makeSpark = (x, y, dx, dy, sz, i) => {
@@ -1838,20 +1549,20 @@ let currentId = null, activeCharDorm = "all", activeUpdateRegion = "en", favs = 
     b.innerHTML = BROOM_FLY_SVG;
     document.body.appendChild(b);
     toTop.classList.add("riding");
-    const h = innerHeight, yStart = h + 40, yEnd = -120;
-    const dur = Math.min(1150, 720 + sy / 7), t0 = performance.now();
+    const h = innerHeight, yStart = h + 10, yEnd = -130;
+    const dur = Math.min(1350, 880 + sy / 6), t0 = performance.now();
     let n = 0;
     const step = now => {
       const t = Math.min((now - t0) / dur, 1);
       const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       const y = yStart + (yEnd - yStart) * e;
-      const swayX = Math.sin(t * 10) * 14 * (1 - t);
-      const tilt = Math.sin(t * 12) * 3.5 * (1 - t);
+      const swayX = Math.sin(t * 7) * 10 * (1 - t);
+      const tilt = Math.sin(t * 8) * 2 * (1 - t);
       b.style.transform = `translate(calc(-50% + ${swayX}px), ${y}px) rotate(${tilt}deg)`;
       window.scrollTo({ top: sy * (1 - e), behavior: "instant" });
-      if (n++ % 2 === 0 && y > -40 && y < h + 20) {
-        const bx = innerWidth / 2 + swayX + (Math.random() - .5) * 140;
-        makeSpark(bx, y + 52, (Math.random() - .5) * 46, 26 + Math.random() * 38, 16 + Math.random() * 10, n);
+      if (n++ % 2 === 0 && y > -20 && y < h + 10) {
+        const bx = innerWidth / 2 + swayX + (Math.random() - .5) * 200;
+        makeSpark(bx, y + 66, (Math.random() - .5) * 50, 26 + Math.random() * 40, 17 + Math.random() * 10, n);
       }
       if (t < 1) requestAnimationFrame(step);
       else { b.remove(); toTop.classList.remove("riding"); riding = false; }
