@@ -25,10 +25,19 @@
 <body>
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-inner">
-    <img src="./img/banner.png" alt="">
+    <img src="./img/banner.png" alt="" onerror="this.style.display='none'">
     <span class="tw tw1">&#10022;</span><span class="tw tw2">&#10022;</span><span class="tw tw3">&#10022;</span>
   </div>
 </div>
+<script>
+(function(){
+  var sp=document.getElementById("splash");
+  if(!sp)return;
+  if(document.documentElement.classList.contains("no-splash")){sp.remove();return;}
+  try{sessionStorage.setItem("splash","1");}catch(e){}
+  setTimeout(function(){sp.classList.add("done");setTimeout(function(){if(sp.parentNode)sp.remove();},700);},1500);
+})();
+</script>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="overlay"><div class="wrap">
 
@@ -107,7 +116,7 @@
 </div>
 
 <header class="hero">
-  <img class="banner" src="./img/banner.png" alt="بانر أرشيف تويستد وندرلاند العربي">
+  <img class="banner" src="./img/banner.png" alt="بانر أرشيف تويستد وندرلاند العربي" onerror="this.style.display='none'">
 </header>
 
 <nav class="main-nav" aria-label="القائمة الرئيسية">
@@ -351,12 +360,12 @@ window.TWST_CONFIG = {
   ];
   const byId = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
   const fmtDate = new Intl.DateTimeFormat("ar", { day:"numeric", month:"long", year:"numeric", calendar:"gregory" });
+  const safeDate = d => { if (!d) return ""; const dt = new Date(String(d).slice(0, 10) + "T00:00:00"); return isNaN(dt) ? String(d) : fmtDate.format(dt); };
   const isRecent = d => d && (Date.now() - new Date(String(d).slice(0, 10) + "T00:00:00")) / 864e5 < (cfg.NEW_DAYS || 14);
 
   const win = document.getElementById("win"), profileWin = document.getElementById("profileWin"), authWin = document.getElementById("authWin"), adminWin = document.getElementById("adminWin");
   const syncBodyLock = () => document.body.classList.toggle("locked", win.open || profileWin.open || authWin.open || adminWin.open || drawer.classList.contains("open"));
 
-  // ===== البروفايلات وتسجيل الدخول =====
   const acctBtn = document.getElementById("acctBtn"), acctPanel = document.getElementById("acctPanel");
   const localGuest = store.get("guest", null) || { id:String(1000 + Math.floor(Math.random()*9000)), since:Date.now(), visits:0, nick:"", bio:"", favorite_chars:[], avatar:"" };
   if (!Array.isArray(localGuest.favorite_chars)) localGuest.favorite_chars = localGuest.avatar ? [localGuest.avatar] : [];
@@ -485,7 +494,7 @@ window.TWST_CONFIG = {
     document.getElementById("pvEditBtn")?.addEventListener("click", () => renderProfileEditor(p));
     document.getElementById("pvDoneBtn").onclick = () => profileWin.close();
   }
-  function renderProfileEditor(orig) {
+function renderProfileEditor(orig) {
     document.getElementById("profileWinTitle").textContent = "تعديل البروفايل (مع معاينة مباشرة)";
     const draft = { ...orig, favorite_chars:[...(orig.favorite_chars || [])] }, chars = allChars();
     const avatars = state.cosmetics.filter(c => c.type === "avatar" && c.is_active);
@@ -556,6 +565,7 @@ window.TWST_CONFIG = {
     };
   }
   function openAuth(mode = "login") {
+    if (!ready) { toast("خدمة تسجيل الدخول غير متصلة حاليًا", "err"); return; }
     acctPanel.hidden = true; acctBtn.setAttribute("aria-expanded", "false");
     const render = m => {
       document.getElementById("authWinTitle").textContent = m === "signup" ? "إنشاء حساب جديد" : "تسجيل الدخول";
@@ -591,7 +601,6 @@ window.TWST_CONFIG = {
     syncBodyLock();
   }
 
-  // ===== الإشعارات =====
   const notifBtn = document.getElementById("notifBtn"), notifPanel = document.getElementById("notifPanel");
   const notifBadge = document.getElementById("notifBadge"), notifList = document.getElementById("notifList"), notifReadAll = document.getElementById("notifReadAll");
   let notifItems = [], notifChannel = null;
@@ -647,11 +656,11 @@ window.TWST_CONFIG = {
     if (e.key === "Enter" || e.key === " ") { const row = e.target.closest("[data-nid]"); if (row) { e.preventDefault(); activateNotifRow(row); } }
   };
 
-  // ===== التعليقات والردود والقلوب =====
   let cmtTarget = null, cmtChannel = null;
   const stopCommentsRt = () => { if (cmtChannel && db) { db.removeChannel(cmtChannel); cmtChannel = null; } };
   async function renderComments(container, targetType, targetId, highlightId = null) {
     cmtTarget = { targetType, targetId, container }; stopCommentsRt();
+    if (!ready) { container.innerHTML = `<h3>التعليقات</h3><p style="color:var(--muted);font-size:.85rem">التعليقات غير متاحة حاليًا.</p>`; return; }
     container.innerHTML = `<h3>التعليقات</h3><p style="color:var(--muted);font-size:.85rem">جارٍ تحميل التعليقات...</p>`;
     const { data:rows, error } = await db.from("comments").select("*, author:profiles!comments_author_id_fkey(*)").eq("target_type", targetType).eq("target_id", String(targetId)).eq("is_deleted", false).order("created_at", { ascending:true });
     if (error) { container.innerHTML = `<h3>التعليقات</h3><p style="color:var(--danger);font-size:.85rem">تعذّر تحميل التعليقات.</p>`; return; }
@@ -684,9 +693,6 @@ window.TWST_CONFIG = {
       <div class="comment-list">${roots.length ? roots.map(r => draw(r)).join("") : `<p style="color:var(--muted);font-size:.86rem;text-align:center">كوني أول من يعلّق هنا ♡</p>`}</div>`;
     document.getElementById("cmtLoginBtn")?.addEventListener("click", () => openAuth("login"));
     document.getElementById("mainCmtForm")?.addEventListener("submit", async e => {
-      e.preventDefault();
-      const body = 
-document.getElementById("mainCmtForm")?.addEventListener("submit", async e => {
       e.preventDefault();
       const body = document.getElementById("mainCmtTxt").value.trim(); if (!body) return;
       const { error:ie } = await db.from("comments").insert({ target_type:targetType, target_id:String(targetId), author_id:state.user.id, body });
@@ -743,6 +749,7 @@ document.getElementById("mainCmtForm")?.addEventListener("submit", async e => {
     { id:"cosmetics", label:"الإطارات والألقاب" }, { id:"site", label:"محتوى الموقع" }
   ];
   async function openAdmin() {
+    if (!ready) return;
     const { data:ok } = await db.rpc("is_admin");
     if (!ok) { toast("هذه اللوحة مخصّصة لحساب المديرة فقط", "err"); return; }
     state.isAdmin = true; renderAdminShell();
@@ -858,7 +865,7 @@ document.getElementById("mainCmtForm")?.addEventListener("submit", async e => {
     });
     host.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("تأكيد حذف هذه الشخصية؟")) return; await db.from("characters").delete().eq("id", b.dataset.del); await reloadDynamicData(); adminCharsTab(host); });
   }
-  async function adminUpdatesTab(host) {
+async function adminUpdatesTab(host) {
     const { data } = await db.from("game_updates").select("*").order("sort_order", { ascending:true }).order("event_date", { ascending:false });
     const rows = data || [];
     host.innerHTML = `<form class="admin-panel-box" id="guForm"><h3 style="margin:0 0 10px;font-family:var(--display)">إضافة / تعديل تحديث لعبة</h3><input type="hidden" id="guId">
@@ -1027,7 +1034,7 @@ document.getElementById("mainCmtForm")?.addEventListener("submit", async e => {
       ...state.gameUpdates.slice(0, 4).map(u => ({ date:u.event_date || "", text:`[${u.region === "en" ? "EN" : "JP"}] ${u.title}`, section:"game-updates" }))
     ].filter(x => x.date).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6);
     document.getElementById("updates").hidden = list.length === 0;
-    document.getElementById("timeline").innerHTML = list.map(u => `<li><time datetime="${esc(u.date)}">${fmtDate.format(new Date(u.date + "T00:00:00"))}</time><p>${esc(u.text)}</p>${isRecent(u.date) ? '<span class="badge-new">جديد</span>' : ""}</li>`).join("");
+    document.getElementById("timeline").innerHTML = list.map(u => `<li><time datetime="${esc(u.date)}">${safeDate(u.date)}</time><p>${esc(u.text)}</p>${isRecent(u.date) ? '<span class="badge-new">جديد</span>' : ""}</li>`).join("");
     document.querySelectorAll(".card").forEach(c => {
       c.querySelector(".badge-new")?.remove();
       if (list.some(u => u.section === c.getAttribute("href").slice(1) && isRecent(u.date))) c.insertAdjacentHTML("afterbegin", '<span class="badge-new">جديد</span>');
@@ -1064,7 +1071,7 @@ document.getElementById("mainCmtForm")?.addEventListener("submit", async e => {
         activeUpdateRegion = u.region;
         const img = normalizeDriveUrl(u.image_url);
         winEmptyWrap.hidden = true; winSubs.hidden = true;
-        winDynamic.innerHTML = `<div style="text-align:right;margin-bottom:10px"><button type="button" class="btn-soft" id="backUpd">→ العودة إلى التحديثات</button></div><div class="dyn-detail">${img ? `<img class="dyn-detail-cover" src="${esc(img)}" alt="${esc(u.title)}">` : ""}<span class="dorm-pill" style="--c:${u.region === "en" ? "#4f8fa8" : "#b5564f"}">${u.region === "en" ? "التحديثات الإنجليزية (EN)" : "التحديثات اليابانية (JP)"}</span><h3 style="margin-top:8px">${esc(u.title)}</h3><small style="color:var(--muted)">${u.event_date ? fmtDate.format(new Date(u.event_date + "T00:00:00")) : ""}</small>${u.summary ? `<p style="font-weight:700;margin:10px 0 4px">${esc(u.summary)}</p>` : ""}<p style="margin:6px 0 0;white-space:pre-line">${esc(u.body || "")}</p>${safeUrl(u.external_url) ? `<a class="btn-primary" style="margin-top:12px" href="${esc(safeUrl(u.external_url))}" target="_blank" rel="noopener">عرض المصدر ↗</a>` : ""}</div>`;
+        winDynamic.innerHTML = `<div style="text-align:right;margin-bottom:10px"><button type="button" class="btn-soft" id="backUpd">→ العودة إلى التحديثات</button></div><div class="dyn-detail">${img ? `<img class="dyn-detail-cover" src="${esc(img)}" alt="${esc(u.title)}">` : ""}<span class="dorm-pill" style="--c:${u.region === "en" ? "#4f8fa8" : "#b5564f"}">${u.region === "en" ? "التحديثات الإنجليزية (EN)" : "التحديثات اليابانية (JP)"}</span><h3 style="margin-top:8px">${esc(u.title)}</h3><small style="color:var(--muted)">${safeDate(u.event_date)}</small>${u.summary ? `<p style="font-weight:700;margin:10px 0 4px">${esc(u.summary)}</p>` : ""}<p style="margin:6px 0 0;white-space:pre-line">${esc(u.body || "")}</p>${safeUrl(u.external_url) ? `<a class="btn-primary" style="margin-top:12px" href="${esc(safeUrl(u.external_url))}" target="_blank" rel="noopener">عرض المصدر ↗</a>` : ""}</div>`;
         document.getElementById("backUpd").onclick = () => renderGameUpdatesView();
         renderComments(winComments, "game_update", u.id, hlCmt); return;
       }
@@ -1072,7 +1079,7 @@ document.getElementById("mainCmtForm")?.addEventListener("submit", async e => {
     const filtered = state.gameUpdates.filter(u => u.region === activeUpdateRegion);
     winSubs.hidden = true; winEmptyWrap.hidden = filtered.length > 0;
     document.getElementById("winEmpty").textContent = activeUpdateRegion === "en" ? "لا توجد تحديثات إنجليزية منشورة بعد…" : "لا توجد تحديثات يابانية منشورة بعد…";
-    winDynamic.innerHTML = `<div class="tabs-row"><button type="button" class="tab-btn ${activeUpdateRegion === "en" ? "active" : ""}" data-reg="en">التحديثات الإنجليزية (EN)</button><button type="button" class="tab-btn ${activeUpdateRegion === "jp" ? "active" : ""}" data-reg="jp">التحديثات اليابانية (JP)</button></div>${filtered.length ? `<div class="dyn-grid">${filtered.map(u => { const img = normalizeDriveUrl(u.image_url); return `<button type="button" class="dyn-card" data-upd-open="${esc(u.id)}">${img ? `<img class="dyn-card-img" src="${esc(img)}" alt="${esc(u.title)}">` : `<div class="dyn-card-img" style="display:grid;place-items:center;font-weight:700;color:var(--muted)">${u.region.toUpperCase()}</div>`}<div class="dyn-card-body"><small>${u.event_date ? fmtDate.format(new Date(u.event_date + "T00:00:00")) : ""}</small><strong>${esc(u.title)}</strong>${u.summary ? `<small>${esc(u.summary)}</small>` : ""}</div></button>`; }).join("")}</div>` : ""}`;
+    winDynamic.innerHTML = `<div class="tabs-row"><button type="button" class="tab-btn ${activeUpdateRegion === "en" ? "active" : ""}" data-reg="en">التحديثات الإنجليزية (EN)</button><button type="button" class="tab-btn ${activeUpdateRegion === "jp" ? "active" : ""}" data-reg="jp">التحديثات اليابانية (JP)</button></div>${filtered.length ? `<div class="dyn-grid">${filtered.map(u => { const img = normalizeDriveUrl(u.image_url); return `<button type="button" class="dyn-card" data-upd-open="${esc(u.id)}">${img ? `<img class="dyn-card-img" src="${esc(img)}" alt="${esc(u.title)}">` : `<div class="dyn-card-img" style="display:grid;place-items:center;font-weight:700;color:var(--muted)">${u.region.toUpperCase()}</div>`}<div class="dyn-card-body"><small>${safeDate(u.event_date)}</small><strong>${esc(u.title)}</strong>${u.summary ? `<small>${esc(u.summary)}</small>` : ""}</div></button>`; }).join("")}</div>` : ""}`;
     winDynamic.querySelectorAll("[data-reg]").forEach(b => b.onclick = () => { activeUpdateRegion = b.dataset.reg; renderGameUpdatesView(); });
     winDynamic.querySelectorAll("[data-upd-open]").forEach(b => b.onclick = () => renderGameUpdatesView(null, b.dataset.updOpen));
     renderComments(winComments, "section", "game-updates-" + activeUpdateRegion, hlCmt);
@@ -1097,9 +1104,7 @@ document.getElementById("mainCmtForm")?.addEventListener("submit", async e => {
       winDynamic.querySelectorAll("[data-item-open]").forEach(b => b.onclick = () => renderContentView(secId, null, b.dataset.itemOpen));
     } else { winDynamic.innerHTML = ""; winEmptyWrap.hidden = false; document.getElementById("winEmpty").textContent = s.empty; }
     winSubs.hidden = false;
-    winSubs.innerHTML = s.subs.map(x => `<div class="sub${x === sub ? " hl" : ""}"><strong>${esc(x)}</
-strong><span>${roots.length ? "تصفّحي الأعمال أعلاه" : "قيد الترجمة…"}</span></div>`).join("");
-"}</span></div>`).join("");
+    winSubs.innerHTML = s.subs.map(x => `<div class="sub${x === sub ? " hl" : ""}"><strong>${esc(x)}</strong><span>${roots.length ? "تصفّحي الأعمال أعلاه" : "قيد الترجمة…"}</span></div>`).join("");
     renderComments(winComments, "section", secId, hlCmt);
   }
   function openWindow(id, sub = null, detailId = null, hlCmt = null) {
@@ -1249,12 +1254,14 @@ strong><span>${roots.length ? "تصفّحي الأعمال أعلاه" : "قيد
 
   const reveals = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold:0.12 }); reveals.forEach(el => io.observe(el)); } else reveals.forEach(el => el.classList.add("in"));
-  const splash = document.getElementById("splash");
-  if (document.documentElement.classList.contains("no-splash")) splash.remove();
-  else { try { sessionStorage.setItem("splash", "1"); } catch (e) {} setTimeout(() => { splash.classList.add("done"); setTimeout(() => splash.remove(), 700); }, 1500); }
 
-  if (ready) db.auth.onAuthStateChange(() => refreshSession());
-  (async () => { await loadCosmetics(); await reloadDynamicData(); await refreshSession(); fromHash(); })();
+  let bootDone = false;
+  if (ready) db.auth.onAuthStateChange(ev => { if (bootDone && ev !== "INITIAL_SESSION") refreshSession(); });
+  (async () => {
+    try { await loadCosmetics(); await reloadDynamicData(); await refreshSession(); } catch (e) { console.error(e); }
+    bootDone = true;
+    fromHash();
+  })();
 })();
 </script>
 </body>
