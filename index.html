@@ -21,6 +21,36 @@
   if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("no-splash");
 })();
 </script>
+<style>
+/* أنميشن سلس عند التغيير بين الشمس والقمر */
+.theme-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
+}
+.theme-btn svg {
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+}
+.theme-btn.swap svg {
+  animation: twstThemeSpin 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes twstThemeSpin {
+  0%   { transform: rotate(-180deg) scale(0.45); opacity: 0; }
+  65%  { transform: rotate(15deg) scale(1.12); opacity: 1; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+/* تحسين شكل المكنسة وزر العودة للأعلى */
+.to-top svg {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.to-top:hover svg {
+  transform: translateY(-2px) rotate(-6deg);
+}
+/* السماح لألوان الرموز بالظهور بدون لون ثابت */
+.spark {
+  color: inherit;
+}
+</style>
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -250,7 +280,7 @@
 </dialog>
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
-<button class="to-top" id="toTop" aria-label="العودة للأعلى"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M9.5 12h5"/><path d="M9.5 12 7 21h10l-2.5-9"/><path d="M10.4 15.5 10 21M13.6 15.5 14 21M12 15.5V21"/></svg></button>
+<button class="to-top" id="toTop" aria-label="العودة للأعلى"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.2v8.8" stroke-width="2"/><circle cx="12" cy="2" r="0.9" fill="currentColor" stroke="none"/><path d="M8.5 11.2h7" stroke-width="1.8"/><path d="M9 11.2L7 20.5c1.5.7 3.2 1 5 1s3.5-.3 5-1l-2-9.3z" fill="currentColor" fill-opacity="0.16"/><path d="M10.2 13.5L9.2 20.8M12 13.2v8M13.8 13.5l1 7.3" stroke-width="1.25"/></svg></button>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -494,7 +524,7 @@ window.TWST_CONFIG = {
     document.getElementById("pvEditBtn")?.addEventListener("click", () => renderProfileEditor(p));
     document.getElementById("pvDoneBtn").onclick = () => profileWin.close();
   }
-  function renderProfileEditor(orig) {
+function renderProfileEditor(orig) {
     document.getElementById("profileWinTitle").textContent = "تعديل البروفايل (مع معاينة مباشرة)";
     const draft = { ...orig, favorite_chars:[...(orig.favorite_chars || [])] }, chars = allChars();
     const avatars = state.cosmetics.filter(c => c.type === "avatar" && c.is_active);
@@ -583,13 +613,7 @@ window.TWST_CONFIG = {
         const email = document.getElementById("auEmail").value.trim(), password = document.getElementById("auPass").value;
         try {
           if (m === "signup") {
-            const { data, error } = await db.auth.signUp({
-              email, password,
-              options:{
-                emailRedirectTo: "https://t7wst.github.io/twisted-archive/",
-                data:{ display_name:document.getElementById("auName").value.trim() || "زائرة" }
-              }
-            });
+            const { data, error } = await db.auth.signUp({ email, password, options:{ data:{ display_name:document.getElementById("auName").value.trim() || "زائرة" } } });
             if (error) throw error;
             toast(data.session ? "أهلًا بكِ! تم إنشاء حسابكِ" : "تم التسجيل! تحققي من بريدكِ لتفعيل الحساب", "ok");
           } else {
@@ -871,7 +895,7 @@ window.TWST_CONFIG = {
     });
     host.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("تأكيد حذف هذه الشخصية؟")) return; await db.from("characters").delete().eq("id", b.dataset.del); await reloadDynamicData(); adminCharsTab(host); });
   }
-  async function adminUpdatesTab(host) {
+async function adminUpdatesTab(host) {
     const { data } = await db.from("game_updates").select("*").order("sort_order", { ascending:true }).order("event_date", { ascending:false });
     const rows = data || [];
     host.innerHTML = `<form class="admin-panel-box" id="guForm"><h3 style="margin:0 0 10px;font-family:var(--display)">إضافة / تعديل تحديث لعبة</h3><input type="hidden" id="guId">
@@ -1241,21 +1265,22 @@ window.TWST_CONFIG = {
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), toTop = document.getElementById("toTop"), progress = document.getElementById("progress");
   const onScroll = () => { const max = document.documentElement.scrollHeight - innerHeight; progress.style.setProperty("--p", max > 0 ? Math.min(scrollY / max, 1) : 0); toTop.classList.toggle("show", scrollY > 300); };
   window.addEventListener("scroll", onScroll, { passive:true }); window.addEventListener("resize", onScroll); onScroll();
-  const SUITS = ["\u2661","\u2664","\u2667","\u2662"];
-  const makeSpark = (x, y, dx, dy, sz, i) => { const s = document.createElement("span"); s.className = "spark"; s.setAttribute("aria-hidden", "true"); s.textContent = SUITS[i % SUITS.length] + "\uFE0E"; s.style.left = x + "px"; s.style.top = y + "px"; s.style.setProperty("--dx", dx + "px"); s.style.setProperty("--dy", dy + "px"); s.style.setProperty("--sz", sz + "px"); s.style.setProperty("--rot", (Math.random() - .5) * 70 + "deg"); s.onanimationend = () => s.remove(); document.body.appendChild(s); };
+  const SUITS = ["\u2665","\u2660","\u2663","\u2666"];
+  const SUIT_COLORS = ["#b08a6e", "#c29b78", "#cbb097", "#d7c3ae"];
+  const makeSpark = (x, y, dx, dy, sz, i, color) => { const s = document.createElement("span"); s.className = "spark"; s.setAttribute("aria-hidden", "true"); s.textContent = SUITS[i % SUITS.length] + "\uFE0E"; s.style.color = color || SUIT_COLORS[i % SUIT_COLORS.length]; s.style.left = x + "px"; s.style.top = y + "px"; s.style.setProperty("--dx", dx + "px"); s.style.setProperty("--dy", dy + "px"); s.style.setProperty("--sz", sz + "px"); s.style.setProperty("--rot", (Math.random() - .5) * 70 + "deg"); s.onanimationend = () => s.remove(); document.body.appendChild(s); };
   let riding = false;
   toTop.onclick = () => {
     if (riding) return; const sy = scrollY; if (calm.matches || sy < 1) { window.scrollTo({ top:0, behavior:"instant" }); return; }
     riding = true; const r = toTop.getBoundingClientRect(), x0 = r.left + r.width/2, y0 = r.top + r.height/2;
     const b = document.createElement("span"); b.className = "broom-fly"; b.setAttribute("aria-hidden", "true"); b.innerHTML = toTop.innerHTML; b.style.left = x0 + "px"; b.style.top = y0 + "px"; document.body.appendChild(b); toTop.classList.add("riding");
     const dur = Math.min(1000, 600 + sy / 8), t0 = performance.now(); let n = 0;
-    const step = now => { const t = Math.min((now - t0) / dur, 1), e = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2, wob = Math.sin(t * 16) * 7 * (1 - t), y = y0 - e * (y0 + 90); b.style.transform = `translate(${wob}px, ${y - y0}px) rotate(${wob * 1.6}deg)`; window.scrollTo({ top:sy * (1 - e), behavior:"instant" }); if (n++ % 2 === 0 && y > -20) makeSpark(x0 + wob, y + 24, (Math.random() - .5)*30, 26 + Math.random()*34, 10 + Math.random()*7, n); if (t < 1) requestAnimationFrame(step); else { b.remove(); toTop.classList.remove("riding"); riding = false; } };
+    const step = now => { const t = Math.min((now - t0) / dur, 1), e = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2, wob = Math.sin(t * 16) * 7 * (1 - t), y = y0 - e * (y0 + 90); b.style.transform = `translate(${wob}px, ${y - y0}px) rotate(${wob * 1.6}deg)`; window.scrollTo({ top:sy * (1 - e), behavior:"instant" }); if (n++ % 2 === 0 && y > -20) makeSpark(x0 + wob, y + 24, (Math.random() - .5)*30, 26 + Math.random()*34, 10 + Math.random()*7, n, SUIT_COLORS[n % SUIT_COLORS.length]); if (t < 1) requestAnimationFrame(step); else { b.remove(); toTop.classList.remove("riding"); riding = false; } };
     requestAnimationFrame(step);
   };
   document.addEventListener("pointerdown", e => {
     if (calm.matches || !e.target.closest("a, button, summary, [role='button'], [role='option'], .card")) return;
     const first = Math.floor(Math.random() * SUITS.length);
-    for (let i = 0; i < 8; i++) { const ang = (Math.PI*2*i)/8 + Math.random()*.5, dist = 24 + Math.random()*24; makeSpark(e.clientX, e.clientY, Math.cos(ang)*dist, Math.sin(ang)*dist, 13 + Math.random()*9, first + i); }
+    for (let i = 0; i < 8; i++) { const ang = (Math.PI*2*i)/8 + Math.random()*.5, dist = 24 + Math.random()*24; makeSpark(e.clientX, e.clientY, Math.cos(ang)*dist, Math.sin(ang)*dist, 13 + Math.random()*9, first + i, SUIT_COLORS[(first + i) % SUIT_COLORS.length]); }
   });
 
   const reveals = document.querySelectorAll(".reveal");
