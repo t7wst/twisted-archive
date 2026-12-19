@@ -76,13 +76,13 @@
     <div class="account">
       <button class="avatar-btn" id="acctBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="acctPanel" aria-label="حساب الزائرة">
         <span class="avatar-letter" id="acctInitial" aria-hidden="true">ز</span>
-        <img class="avatar-frame-mini" id="acctMiniFrame" alt="" referrerpolicy="no-referrer" hidden>
+        <img class="avatar-frame-mini" id="acctMiniFrame" alt="" hidden>
       </button>
       <div class="acct-panel" id="acctPanel" role="dialog" aria-labelledby="acctName" hidden>
         <div class="acct-head">
           <span class="acct-avatar-shell">
             <span class="acct-avatar" id="acctAvatar" aria-hidden="true">ز</span>
-            <img class="avatar-frame" id="acctAvatarFrame" alt="" referrerpolicy="no-referrer" hidden>
+            <img class="avatar-frame" id="acctAvatarFrame" alt="" hidden>
           </span>
           <div class="acct-who">
             <strong id="acctName">زائرة</strong>
@@ -251,6 +251,7 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
 <button class="to-top" id="toTop" aria-label="العودة للأعلى"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M9.5 12h5"/><path d="M9.5 12 7 21h10l-2.5-9"/><path d="M10.4 15.5 10 21M13.6 15.5 14 21M12 15.5V21"/></svg></button>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 window.TWST_CONFIG = {
@@ -306,21 +307,15 @@ window.TWST_CONFIG = {
     { id:"grim", name:"غريم", dorm:"ram", english_name:"Grim", summary:"رفيقكِ المشاكس الباحث عن لقب أعظم ساحر." }
   ];
 
-  // مكان مخصّص لإضافة الإطارات والألقاب والأفاتارات مباشرة داخل الكود لتظهر للجميع (حتى للزائرات)
-  const DEFAULT_COSMETICS = [
-    // مثال: { id: "frame-1", type: "frame", name: "إطار", image_url: "رابط الصورة", is_active: true }
-  ];
-
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const safeUrl = u => { const s = String(u || "").trim(); return /^(https?:\/\/|\.\/|\/|data:image\/)/i.test(s) ? s : ""; };
   const safeHex = (c, fb = "#b08a6e") => /^#[0-9a-fA-F]{3,8}$/.test(String(c || "").trim()) ? String(c).trim() : fb;
-  const isUuid = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || "").trim());
   const normalizeDriveUrl = raw => {
     const s = String(raw || "").trim();
     if (!s) return "";
-    for (const re of [/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/, /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/, /drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/, /drive\.google\.com\/thumbnail\?.*id=([a-zA-Z0-9_-]+)/, /lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/]) {
+    for (const re of [/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/, /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/, /drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/, /drive\.google\.com\/thumbnail\?.*id=([a-zA-Z0-9_-]+)/]) {
       const m = s.match(re);
-      if (m?.[1]) return `https://lh3.googleusercontent.com/d/${m[1]}=w1000`;
+      if (m?.[1]) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000`;
     }
     return safeUrl(s);
   };
@@ -329,36 +324,11 @@ window.TWST_CONFIG = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
-  const translateErr = err => {
-    const raw = String(err?.message || err || "").trim();
-    const low = raw.toLowerCase();
-    if (low.includes("invalid login credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-    if (low.includes("email not confirmed")) return "حسابكِ يحتاج تفعيل من رابط البريد الإلكتروني أولاً (أو تعطيل Confirm email في إعدادات Supabase).";
-    if (low.includes("user already registered")) return "هذا البريد مسجّل بالفعل، جرّبي تسجيل الدخول بدلاً من إنشاء حساب.";
-    if (low.includes("rate limit")) return "تم إرسال عدة طلبات خلال وقت قصير، انتظري قليلاً ثم أعيدي المحاولة.";
-    if (low.includes("failed to fetch") || low.includes("network")) return "تعذّر الاتصال بـ Supabase؛ تأكدي من الإنترنت أو من أن المشروع في Supabase حالته Active.";
-    if (low.includes("row-level security") || low.includes("permission denied")) return "صلاحيات قاعدة البيانات (RLS) ترفض هذا التعديل حالياً.";
-    return raw || "حدث خطأ غير متوقع.";
-  };
-  const showBoxAlert = (id, msg, type = "err") => {
-    const el = document.getElementById(id); if (!el) return;
-    if (!msg) { el.hidden = true; el.innerHTML = ""; return; }
-    const isOk = type === "ok";
-    el.hidden = false;
-    el.style.cssText = `padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:.86rem;line-height:1.55;border:1px solid ${isOk ? "rgba(74,132,82,.45)" : "rgba(181,74,64,.45)"};background:${isOk ? "rgba(74,132,82,.12)" : "rgba(181,74,64,.12)"};color:${isOk ? "#2d6a36" : "#a8382e"};`;
-    el.innerHTML = msg;
-  };
   const toast = (msg, type = "") => {
-    const openDlg = document.querySelector("dialog[open]");
     const el = document.createElement("div");
     el.className = "toast " + type; el.textContent = msg;
-    if (openDlg) {
-      el.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,420px);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);";
-      openDlg.appendChild(el);
-    } else {
-      document.getElementById("toastStack")?.appendChild(el);
-    }
-    setTimeout(() => el.remove(), 3800);
+    document.getElementById("toastStack")?.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
   };
   const relTime = iso => {
     const d = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
@@ -397,18 +367,12 @@ window.TWST_CONFIG = {
   const syncBodyLock = () => document.body.classList.toggle("locked", win.open || profileWin.open || authWin.open || adminWin.open || drawer.classList.contains("open"));
 
   const acctBtn = document.getElementById("acctBtn"), acctPanel = document.getElementById("acctPanel");
-  const localGuest = store.get("guest", null) || { id:String(1000 + Math.floor(Math.random()*9000)), since:Date.now(), visits:0, nick:"", bio:"", favorite_chars:[], avatar:"", avatar_id:null, frame_id:null, title_id:null };
+  const localGuest = store.get("guest", null) || { id:String(1000 + Math.floor(Math.random()*9000)), since:Date.now(), visits:0, nick:"", bio:"", favorite_chars:[], avatar:"" };
   if (!Array.isArray(localGuest.favorite_chars)) localGuest.favorite_chars = localGuest.avatar ? [localGuest.avatar] : [];
   if (!sessionStorage.getItem("counted")) { localGuest.visits++; sessionStorage.setItem("counted", "1"); }
   store.set("guest", localGuest);
 
-  const allCosmetics = () => {
-    const map = new Map();
-    DEFAULT_COSMETICS.forEach(c => map.set(c.id, { is_active: true, ...c }));
-    state.cosmetics.forEach(c => map.set(c.id, c));
-    return [...map.values()];
-  };
-  const cosById = id => allCosmetics().find(c => c.id === id) || null;
+  const cosById = id => state.cosmetics.find(c => c.id === id) || null;
   const allChars = () => state.characters.length ? state.characters.map(c => ({ id:c.slug || c.id, name:c.name, dorm:c.dorm, avatar_url:c.avatar_url || "" })) : DEFAULT_CHARS;
   const resolveAvatar = p => {
     if (p?.custom_avatar_url) return { img:normalizeDriveUrl(p.custom_avatar_url), letter:"", bg:"" };
@@ -422,100 +386,60 @@ window.TWST_CONFIG = {
   const resolveFrame = p => { const f = p?.frame_id ? cosById(p.frame_id) : null; return f?.image_url ? normalizeDriveUrl(f.image_url) : ""; };
   const resolveTitle = p => p?.title_id ? cosById(p.title_id) : null;
   const renderTitleHtml = t => !t ? "" : t.image_url
-    ? `<img class="title-img" src="${esc(normalizeDriveUrl(t.image_url))}" alt="${esc(t.name)}" referrerpolicy="no-referrer">`
+    ? `<img class="title-img" src="${esc(normalizeDriveUrl(t.image_url))}" alt="${esc(t.name)}">`
     : `<span class="title-badge" style="--tc:${esc(safeHex(t.accent_color))}">${esc(t.text_label || t.name)}</span>`;
   const renderMiniAvatar = p => {
     const av = resolveAvatar(p), fr = resolveFrame(p);
-    return `<span class="mini-avatar-shell"><span class="mini-avatar" style="${av.bg ? `background:${esc(safeHex(av.bg))};color:#fbf7f0` : ""}">${av.img ? `<img src="${esc(av.img)}" alt="" referrerpolicy="no-referrer">` : esc(av.letter)}</span>${fr ? `<img class="avatar-frame" src="${esc(fr)}" alt="" referrerpolicy="no-referrer">` : ""}</span>`;
+    return `<span class="mini-avatar-shell"><span class="mini-avatar" style="${av.bg ? `background:${esc(safeHex(av.bg))};color:#fbf7f0` : ""}">${av.img ? `<img src="${esc(av.img)}" alt="">` : esc(av.letter)}</span>${fr ? `<img class="avatar-frame" src="${esc(fr)}" alt="">` : ""}</span>`;
   };
-  const getActiveProfile = () => (state.user && state.profile) ? state.profile : (state.user ? {
-    id:state.user.id, member_code:"#" + localGuest.id, display_name:(state.user.user_metadata?.display_name || localGuest.nick || "عضوة").trim(),
-    bio:localGuest.bio || "", favorite_chars:localGuest.favorite_chars || [], avatar_char:localGuest.avatar || "",
-    avatar_id:localGuest.avatar_id || null, frame_id:localGuest.frame_id || null, title_id:localGuest.title_id || null,
-    visits_count:localGuest.visits || 1, created_at:state.user.created_at || new Date().toISOString()
-  } : {
+  const getActiveProfile = () => (state.user && state.profile) ? state.profile : {
     id:"local", member_code:"#" + localGuest.id, display_name:localGuest.nick.trim() || "زائرة",
     bio:localGuest.bio || "", favorite_chars:localGuest.favorite_chars || [], avatar_char:localGuest.avatar || "",
-    avatar_id:localGuest.avatar_id || null, frame_id:localGuest.frame_id || null, title_id:localGuest.title_id || null,
-    visits_count:localGuest.visits || 1, created_at:new Date(localGuest.since).toISOString()
-  });
+    avatar_id:null, frame_id:null, title_id:null, visits_count:localGuest.visits || 1, created_at:new Date(localGuest.since).toISOString()
+  };
 
   async function loadCosmetics() {
     if (!ready) return;
-    try {
-      const { data, error } = await db.from("cosmetics").select("*").order("sort_order", { ascending:true }).order("created_at", { ascending:true });
-      if (!error && data) state.cosmetics = data;
-    } catch (e) {}
+    const { data, error } = await db.from("cosmetics").select("*").order("sort_order", { ascending:true }).order("created_at", { ascending:true });
+    if (!error && data) state.cosmetics = data;
   }
   async function fetchProfile(uid) {
     if (!ready || !uid || uid === "local") return getActiveProfile();
     if (state.profileCache.has(uid)) return state.profileCache.get(uid);
-    try {
-      const { data } = await db.from("profiles").select("*").eq("id", uid).maybeSingle();
-      if (data) state.profileCache.set(uid, data);
-      return data || null;
-    } catch (e) { return null; }
+    const { data } = await db.from("profiles").select("*").eq("id", uid).single();
+    if (data) state.profileCache.set(uid, data);
+    return data || null;
   }
-  async function ensureMyProfile(user) {
-    if (!db || !user) return null;
-    try {
-      const { data:existing } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
-      if (existing) return existing;
-      const base = {
-        id: user.id,
-        display_name: (user.user_metadata?.display_name || localGuest.nick || "عضوة").trim() || "عضوة",
-        bio: localGuest.bio || "",
-        favorite_chars: localGuest.favorite_chars || [],
-        avatar_char: localGuest.avatar || ""
-      };
-      let res = await db.from("profiles").insert(base).select("*").maybeSingle();
-      if (res.error) {
-        res = await db.from("profiles").insert({ ...base, member_code: "#" + String(1000 + Math.floor(Math.random()*9000)) }).select("*").maybeSingle();
+  async function refreshSession() {
+    if (!ready) { renderAccountBar(); return; }
+    const { data:{ session } } = await db.auth.getSession();
+    state.user = session?.user || null;
+    if (state.user) {
+      state.profileCache.delete(state.user.id);
+      const { data:prof } = await db.from("profiles").select("*").eq("id", state.user.id).single();
+      state.profile = prof || null;
+      if (prof) state.profileCache.set(prof.id, prof);
+      const { data:adm } = await db.rpc("is_admin");
+      state.isAdmin = Boolean(adm);
+      if (!sessionStorage.getItem("visit_synced_" + state.user.id)) {
+        sessionStorage.setItem("visit_synced_" + state.user.id, "1");
+        await db.rpc("increment_my_visit");
+        const { data:upd } = await db.from("profiles").select("*").eq("id", state.user.id).single();
+        if (upd) { state.profile = upd; state.profileCache.set(upd.id, upd); }
       }
-      return res.data || null;
-    } catch (e) { return null; }
-  }
-  let refreshInFlight = null;
-  function refreshSession() {
-    if (refreshInFlight) return refreshInFlight;
-    refreshInFlight = (async () => {
-      if (!ready) { renderAccountBar(); return; }
-      try {
-        const { data:{ session } } = await db.auth.getSession();
-        state.user = session?.user || null;
-        if (state.user) {
-          state.profileCache.delete(state.user.id);
-          let prof = await ensureMyProfile(state.user);
-          state.profile = prof || null;
-          if (prof) state.profileCache.set(prof.id, prof);
-          try {
-            const { data:adm } = await db.rpc("is_admin");
-            state.isAdmin = Boolean(adm);
-          } catch (e) { state.isAdmin = false; }
-          if (!sessionStorage.getItem("visit_synced_" + state.user.id)) {
-            sessionStorage.setItem("visit_synced_" + state.user.id, "1");
-            try {
-              await db.rpc("increment_my_visit");
-              const { data:upd } = await db.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
-              if (upd) { state.profile = upd; state.profileCache.set(upd.id, upd); }
-            } catch (e) {}
-          }
-        } else { state.profile = null; state.isAdmin = false; }
-      } catch (e) { console.error(e); }
-      renderAccountBar();
-      loadNotifications();
-      subscribeNotifications();
-    })().finally(() => { refreshInFlight = null; });
-    return refreshInFlight;
+    } else { state.profile = null; state.isAdmin = false; }
+    renderAccountBar();
+    loadNotifications();
+    subscribeNotifications();
   }
   function renderAccountBar() {
     const p = getActiveProfile(), av = resolveAvatar(p), fr = resolveFrame(p), tl = resolveTitle(p);
-    document.getElementById("acctInitial").innerHTML = av.img ? `<img src="${esc(av.img)}" alt="" referrerpolicy="no-referrer">` : esc(av.letter);
+    document.getElementById("acctInitial").innerHTML = av.img ? `<img src="${esc(av.img)}" alt="">` : esc(av.letter);
     acctBtn.style.background = av.bg || ""; acctBtn.style.color = av.bg ? "#fbf7f0" : "";
     const mf = document.getElementById("acctMiniFrame");
     if (fr) { mf.src = fr; mf.hidden = false; } else mf.hidden = true;
     const big = document.getElementById("acctAvatar");
-    big.innerHTML = av.img ? `<img src="${esc(av.img)}" alt="" referrerpolicy="no-referrer">` : esc(av.letter);
+    big.innerHTML = av.img ? `<img src="${esc(av.img)}" alt="">` : esc(av.letter);
     big.style.background = av.bg || ""; big.style.color = av.bg ? "#fbf7f0" : "";
     const bf = document.getElementById("acctAvatarFrame");
     if (fr) { bf.src = fr; bf.hidden = false; } else bf.hidden = true;
@@ -540,8 +464,8 @@ window.TWST_CONFIG = {
     }).filter(Boolean).join("");
     return `<div class="profile-card-view">
       <span class="profile-avatar-shell">
-        <span class="profile-big-avatar" style="${av.bg ? `background:${esc(safeHex(av.bg))};color:#fbf7f0` : ""}">${av.img ? `<img src="${esc(av.img)}" alt="" referrerpolicy="no-referrer">` : esc(av.letter)}</span>
-        ${fr ? `<img class="avatar-frame" src="${esc(fr)}" alt="" referrerpolicy="no-referrer">` : ""}
+        <span class="profile-big-avatar" style="${av.bg ? `background:${esc(safeHex(av.bg))};color:#fbf7f0` : ""}">${av.img ? `<img src="${esc(av.img)}" alt="">` : esc(av.letter)}</span>
+        ${fr ? `<img class="avatar-frame" src="${esc(fr)}" alt="">` : ""}
       </span>
       <h3>${esc(p.display_name || "زائرة")}</h3>
       <small style="color:var(--muted)" dir="ltr">${esc(p.member_code || "#0000")}</small>
@@ -572,24 +496,23 @@ window.TWST_CONFIG = {
   }
   function renderProfileEditor(orig) {
     document.getElementById("profileWinTitle").textContent = "تعديل البروفايل (مع معاينة مباشرة)";
-    const draft = { ...orig, favorite_chars:[...(orig.favorite_chars || [])] }, chars = allChars(), cosList = allCosmetics();
-    const avatars = cosList.filter(c => c.type === "avatar" && c.is_active !== false);
-    const frames = cosList.filter(c => c.type === "frame" && c.is_active !== false);
-    const titles = cosList.filter(c => c.type === "title" && c.is_active !== false);
+    const draft = { ...orig, favorite_chars:[...(orig.favorite_chars || [])] }, chars = allChars();
+    const avatars = state.cosmetics.filter(c => c.type === "avatar" && c.is_active);
+    const frames = state.cosmetics.filter(c => c.type === "frame" && c.is_active);
+    const titles = state.cosmetics.filter(c => c.type === "title" && c.is_active);
     document.getElementById("profileWinBody").innerHTML = `
-      ${!state.user ? `<div class="notice-box">أنتِ تتصفحين كزائرة مؤقتة. سيتم حفظ التعديلات في هذا المتصفح، و<button type="button" class="link-btn" id="edGoAuth">بتسجيل دخولكِ</button> تُحفظ عبر جميع أجهزتكِ.</div>` : ""}
-      <div id="pfAlert" hidden></div>
+      ${!state.user ? `<div class="notice-box">أنتِ تتصفحين كزائرة مؤقتة. <button type="button" class="link-btn" id="edGoAuth">سجّلي دخولكِ الآن</button> لحفظ بروفايلكِ والإطارات والألقاب عبر جميع أجهزتكِ.</div>` : ""}
       <div class="profile-editor">
         <div class="profile-editor-form">
           <div class="field"><label for="pfName">الاسم المستعار</label><input id="pfName" type="text" maxlength="30" value="${esc(draft.display_name || "")}" placeholder="اكتبي اسمًا يناديكِ به الأرشيف..."></div>
           <div class="field"><label for="pfBio">النبذة الشخصية</label><textarea id="pfBio" maxlength="300" placeholder="عرّفي بنفسكِ وبشخصياتكِ أو مهجعكِ المفضل...">${esc(draft.bio || "")}</textarea></div>
           <div class="field"><label>الصورة الرمزية (الأفاتار)</label>
-            ${avatars.length ? `<div class="picker-grid" id="pfAvatarCos"><button type="button" class="picker-item ${!draft.avatar_id ? "selected" : ""}" data-av=""><span>افتراضي</span></button>${avatars.map(a => `<button type="button" class="picker-item ${draft.avatar_id === a.id ? "selected" : ""}" data-av="${esc(a.id)}"><img src="${esc(normalizeDriveUrl(a.image_url))}" alt="" referrerpolicy="no-referrer"><span>${esc(a.name)}</span></button>`).join("")}</div>` : ""}
+            ${avatars.length ? `<div class="picker-grid" id="pfAvatarCos"><button type="button" class="picker-item ${!draft.avatar_id ? "selected" : ""}" data-av=""><span>افتراضي</span></button>${avatars.map(a => `<button type="button" class="picker-item ${draft.avatar_id === a.id ? "selected" : ""}" data-av="${esc(a.id)}"><img src="${esc(normalizeDriveUrl(a.image_url))}" alt=""><span>${esc(a.name)}</span></button>`).join("")}</div>` : ""}
             <small style="color:var(--muted)">أو اختاري ميدالية شخصية:</small>
-            <div class="picker-grid" id="pfAvatarChar"><button type="button" class="picker-item ${!draft.avatar_char ? "selected" : ""}" data-ac=""><span>بدون</span></button>${chars.map(c => `<button type="button" class="picker-item ${draft.avatar_char === c.id ? "selected" : ""}" data-ac="${esc(c.id)}">${c.avatar_url ? `<img src="${esc(normalizeDriveUrl(c.avatar_url))}" alt="" referrerpolicy="no-referrer">` : `<span class="dot-char" style="--c:${esc(DORMS[c.dorm]?.color || "#b08a6e")}">${esc([...c.name][0])}</span>`}<span>${esc(c.name)}</span></button>`).join("")}</div>
+            <div class="picker-grid" id="pfAvatarChar"><button type="button" class="picker-item ${!draft.avatar_char ? "selected" : ""}" data-ac=""><span>بدون</span></button>${chars.map(c => `<button type="button" class="picker-item ${draft.avatar_char === c.id ? "selected" : ""}" data-ac="${esc(c.id)}">${c.avatar_url ? `<img src="${esc(normalizeDriveUrl(c.avatar_url))}" alt="">` : `<span class="dot-char" style="--c:${esc(DORMS[c.dorm]?.color || "#b08a6e")}">${esc([...c.name][0])}</span>`}<span>${esc(c.name)}</span></button>`).join("")}</div>
           </div>
-          <div class="field"><label>الإطار</label><div class="picker-grid" id="pfFrames"><button type="button" class="picker-item ${!draft.frame_id ? "selected" : ""}" data-fr=""><span>بدون إطار</span></button>${frames.map(f => `<button type="button" class="picker-item ${draft.frame_id === f.id ? "selected" : ""}" data-fr="${esc(f.id)}"><img src="${esc(normalizeDriveUrl(f.image_url))}" alt="" referrerpolicy="no-referrer"><span>${esc(f.name)}</span></button>`).join("")}</div>${!frames.length ? `<small style="color:var(--muted)">لم تُضف إطارات بعد.</small>` : ""}</div>
-          <div class="field"><label>اللقب</label><div class="title-picker-list" id="pfTitles"><button type="button" class="title-picker-item ${!draft.title_id ? "selected" : ""}" data-tl="">بدون لقب</button>${titles.map(tl => `<button type="button" class="title-picker-item ${draft.title_id === tl.id ? "selected" : ""}" data-tl="${esc(tl.id)}">${renderTitleHtml(tl)}</button>`).join("")}</div>${!titles.length ? `<small style="color:var(--muted)">لم تُضف ألقاب بعد.</small>` : ""}</div>
+          <div class="field"><label>الإطار</label><div class="picker-grid" id="pfFrames"><button type="button" class="picker-item ${!draft.frame_id ? "selected" : ""}" data-fr=""><span>بدون إطار</span></button>${frames.map(f => `<button type="button" class="picker-item ${draft.frame_id === f.id ? "selected" : ""}" data-fr="${esc(f.id)}"><img src="${esc(normalizeDriveUrl(f.image_url))}" alt=""><span>${esc(f.name)}</span></button>`).join("")}</div>${!frames.length ? `<small style="color:var(--muted)">ستظهر الإطارات فور إضافتها من لوحة تحكم المديرة.</small>` : ""}</div>
+          <div class="field"><label>اللقب (صور)</label><div class="title-picker-list" id="pfTitles"><button type="button" class="title-picker-item ${!draft.title_id ? "selected" : ""}" data-tl="">بدون لقب</button>${titles.map(tl => `<button type="button" class="title-picker-item ${draft.title_id === tl.id ? "selected" : ""}" data-tl="${esc(tl.id)}">${renderTitleHtml(tl)}</button>`).join("")}</div>${!titles.length ? `<small style="color:var(--muted)">ستظهر صور الألقاب فور إضافتها من لوحة تحكم المديرة.</small>` : ""}</div>
           <div class="field"><label>شخصياتكِ المفضلة</label><div class="picker-grid" id="pfFavChars">${chars.map(c => `<button type="button" class="picker-item ${draft.favorite_chars.includes(c.id) ? "selected" : ""}" data-fc="${esc(c.id)}"><span class="dot-char" style="--c:${esc(DORMS[c.dorm]?.color || "#b08a6e")}">${esc([...c.name][0])}</span><span>${esc(c.name)}</span></button>`).join("")}</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn-primary" id="pfSaveBtn">حفظ التعديلات</button><button type="button" class="btn-soft" id="pfCancelBtn">إلغاء</button></div>
         </div>
@@ -621,63 +544,32 @@ window.TWST_CONFIG = {
     document.getElementById("pfCancelBtn").onclick = () => renderProfileViewer(orig, true);
     document.getElementById("pfSaveBtn").onclick = async () => {
       const btn = document.getElementById("pfSaveBtn"); btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
-      showBoxAlert("pfAlert", "");
-      localGuest.nick = (draft.display_name || "").trim();
-      localGuest.bio = (draft.bio || "").trim();
-      localGuest.avatar = draft.avatar_char || "";
-      localGuest.favorite_chars = draft.favorite_chars;
-      localGuest.avatar_id = draft.avatar_id || null;
-      localGuest.frame_id = draft.frame_id || null;
-      localGuest.title_id = draft.title_id || null;
-      store.set("guest", localGuest);
       try {
         if (state.user) {
-          const payload = {
-            display_name: (draft.display_name || "عضوة").trim() || "عضوة",
-            bio: (draft.bio || "").trim(),
-            favorite_chars: draft.favorite_chars,
-            avatar_char: draft.avatar_char || "",
-            avatar_id: isUuid(draft.avatar_id) ? draft.avatar_id : null,
-            frame_id: isUuid(draft.frame_id) ? draft.frame_id : null,
-            title_id: isUuid(draft.title_id) ? draft.title_id : null
-          };
-          const { data:hasRow } = await db.from("profiles").select("id").eq("id", state.user.id).maybeSingle();
-          let res;
-          if (hasRow) {
-            res = await db.from("profiles").update(payload).eq("id", state.user.id).select("*").maybeSingle();
-          } else {
-            res = await db.from("profiles").insert({ id: state.user.id, ...payload }).select("*").maybeSingle();
-            if (res.error) res = await db.from("profiles").insert({ id: state.user.id, member_code: "#" + localGuest.id, ...payload }).select("*").maybeSingle();
-          }
-          if (res.error) throw res.error;
-          const savedProf = res.data || { ...getActiveProfile(), ...payload };
-          state.profile = savedProf; state.profileCache.set(savedProf.id, savedProf); renderAccountBar();
-          toast("تم حفظ بروفايلكِ بنجاح!", "ok"); renderProfileViewer(savedProf, true);
+          const { data, error } = await db.from("profiles").update({
+            display_name:(draft.display_name || "زائرة").trim() || "زائرة", bio:(draft.bio || "").trim(),
+            favorite_chars:draft.favorite_chars, avatar_char:draft.avatar_char || "",
+            avatar_id:draft.avatar_id || null, frame_id:draft.frame_id || null, title_id:draft.title_id || null
+          }).eq("id", state.user.id).select().single();
+          if (error) throw error;
+          state.profile = data; state.profileCache.set(data.id, data); renderAccountBar();
+          toast("تم حفظ بروفايلكِ بنجاح!", "ok"); renderProfileViewer(data, true);
         } else {
-          renderAccountBar();
+          localGuest.nick = (draft.display_name || "").trim(); localGuest.bio = (draft.bio || "").trim();
+          localGuest.avatar = draft.avatar_char || ""; localGuest.favorite_chars = draft.favorite_chars;
+          store.set("guest", localGuest); renderAccountBar();
           toast("تم الحفظ محليًا في هذا المتصفح", "ok"); renderProfileViewer(getActiveProfile(), true);
         }
-      } catch (err) {
-        const msg = translateErr(err);
-        showBoxAlert("pfAlert", `<strong>تعذّر حفظ البروفايل في السحابة:</strong> ${esc(msg)}<br><small dir="ltr" style="opacity:.8">${esc(err?.message || err)}</small>`, "err");
-        toast("تعذّر الحفظ: " + msg, "err");
-      } finally { btn.disabled = false; btn.textContent = "حفظ التعديلات"; }
+      } catch (err) { toast("تعذّر الحفظ: " + (err.message || err), "err"); }
+      finally { btn.disabled = false; btn.textContent = "حفظ التعديلات"; }
     };
   }
   function openAuth(mode = "login") {
+    if (!ready) { toast("خدمة تسجيل الدخول غير متصلة حاليًا", "err"); return; }
     acctPanel.hidden = true; acctBtn.setAttribute("aria-expanded", "false");
-    if (!ready) {
-      document.getElementById("authWinTitle").textContent = "تسجيل الدخول";
-      document.getElementById("authWinBody").innerHTML = `<div id="authAlert"></div>`;
-      showBoxAlert("authAlert", "تعذّر تحميل مكتبة Supabase. تأكدي من اتصال الإنترنت ثم أعيدي تحميل الصفحة.", "err");
-      if (!authWin.open) authWin.showModal();
-      syncBodyLock();
-      return;
-    }
     const render = m => {
       document.getElementById("authWinTitle").textContent = m === "signup" ? "إنشاء حساب جديد" : "تسجيل الدخول";
       document.getElementById("authWinBody").innerHTML = `<form class="auth-form" id="authForm">
-        <div id="authAlert" hidden></div>
         ${m === "signup" ? `<div class="field"><label for="auName">الاسم المستعار</label><input id="auName" type="text" maxlength="30" required placeholder="مثال: ليان"></div>` : ""}
         <div class="field"><label for="auEmail">البريد الإلكتروني</label><input id="auEmail" type="email" required placeholder="example@mail.com" dir="ltr"></div>
         <div class="field"><label for="auPass">كلمة المرور</label><input id="auPass" type="password" minlength="6" required placeholder="6 أحرف على الأقل" dir="ltr"></div>
@@ -687,28 +579,27 @@ window.TWST_CONFIG = {
       document.getElementById("auSwitch").onclick = () => render(m === "signup" ? "login" : "signup");
       document.getElementById("authForm").onsubmit = async e => {
         e.preventDefault();
-        showBoxAlert("authAlert", "");
-        const btn = document.getElementById("auSubmit"), origTxt = btn.textContent;
-        btn.disabled = true; btn.textContent = "جارٍ المعالجة...";
+        const btn = document.getElementById("auSubmit"); btn.disabled = true;
         const email = document.getElementById("auEmail").value.trim(), password = document.getElementById("auPass").value;
         try {
           if (m === "signup") {
-            const { data, error } = await db.auth.signUp({ email, password, options:{ data:{ display_name:document.getElementById("auName").value.trim() || "زائرة" } } });
+            const { data, error } = await db.auth.signUp({
+              email, password,
+              options:{
+                emailRedirectTo: "https://t7wst.github.io/twisted-archive/",
+                data:{ display_name:document.getElementById("auName").value.trim() || "زائرة" }
+              }
+            });
             if (error) throw error;
-            if (!data.session) {
-              showBoxAlert("authAlert", "تم تسجيل الحساب! افتحي بريدكِ الإلكتروني واضغطي رابط التفعيل ثم عودي لتسجيل الدخول.", "ok");
-              return;
-            }
-            await refreshSession(); authWin.close(); toast("أهلاً بكِ! تم إنشاء حسابكِ", "ok");
+            toast(data.session ? "أهلًا بكِ! تم إنشاء حسابكِ" : "تم التسجيل! تحققي من بريدكِ لتفعيل الحساب", "ok");
           } else {
             const { error } = await db.auth.signInWithPassword({ email, password });
             if (error) throw error;
-            await refreshSession(); authWin.close(); toast("أهلاً بعودتكِ!", "ok");
+            toast("أهلًا بعودتكِ!", "ok");
           }
-        } catch (err) {
-          const msg = translateErr(err);
-          showBoxAlert("authAlert", `<strong>تعذّر إتمام العملية:</strong> ${esc(msg)}<br><small dir="ltr" style="opacity:.8">${esc(err?.message || err)}</small>`, "err");
-        } finally { btn.disabled = false; btn.textContent = origTxt; }
+          await refreshSession(); authWin.close();
+        } catch (err) { toast(err.message || "تعذّر إتمام العملية", "err"); }
+        finally { btn.disabled = false; }
       };
     };
     render(mode);
@@ -736,10 +627,8 @@ window.TWST_CONFIG = {
   }
   async function loadNotifications() {
     if (!ready || !state.user) { notifItems = []; renderNotifications(); return; }
-    try {
-      const { data, error } = await db.from("notifications").select("*, actor:profiles!notifications_actor_id_fkey(*)").eq("recipient_id", state.user.id).order("created_at", { ascending:false }).limit(40);
-      if (!error && data) { notifItems = data; renderNotifications(); }
-    } catch (e) {}
+    const { data, error } = await db.from("notifications").select("*, actor:profiles!notifications_actor_id_fkey(*)").eq("recipient_id", state.user.id).order("created_at", { ascending:false }).limit(40);
+    if (!error && data) { notifItems = data; renderNotifications(); }
   }
   function subscribeNotifications() {
     if (notifChannel && db) { db.removeChannel(notifChannel); notifChannel = null; }
@@ -857,7 +746,8 @@ window.TWST_CONFIG = {
       if (cmtTarget?.targetType === targetType && cmtTarget?.targetId === targetId && !(container.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA")) renderComments(container, targetType, targetId);
     }).subscribe();
   }
-let adminTab = "manga";
+
+  let adminTab = "manga";
   const adminBody = document.getElementById("adminWinBody");
   const ADMIN_TABS = [
     { id:"manga", label:"المانجا والفصول" }, { id:"characters", label:"معلومات الشخصيات" },
@@ -918,7 +808,7 @@ let adminTab = "manga";
       <div class="field" style="margin-top:8px"><label>روابط صفحات الفصل (رابط في كل سطر — يدعم Drive)</label><textarea id="cntGallery"></textarea></div>
       <div style="display:flex;gap:8px;margin-top:12px"><button type="submit" class="btn-primary">حفظ</button><button type="button" class="btn-soft" id="cntReset">تفريغ</button></div>
     </form>
-    <div class="admin-list">${rows.length ? rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.cover_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.cover_url))}" alt="" referrerpolicy="no-referrer">` : `<div class="admin-thumb"></div>`}<div><strong>${esc(r.title)}</strong> <span class="pill-status ${r.status}">${r.status === "published" ? "منشور" : "مسودة"}</span><div style="font-size:.78rem;color:var(--muted)">${r.item_type === "chapter" ? "فصل" : "عمل"} ${r.chapter_number ? "· " + esc(r.chapter_number) : ""}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("") : `<p style="color:var(--muted)">لا توجد عناصر بعد.</p>`}</div>`;
+    <div class="admin-list">${rows.length ? rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.cover_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.cover_url))}" alt="">` : `<div class="admin-thumb"></div>`}<div><strong>${esc(r.title)}</strong> <span class="pill-status ${r.status}">${r.status === "published" ? "منشور" : "مسودة"}</span><div style="font-size:.78rem;color:var(--muted)">${r.item_type === "chapter" ? "فصل" : "عمل"} ${r.chapter_number ? "· " + esc(r.chapter_number) : ""}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("") : `<p style="color:var(--muted)">لا توجد عناصر بعد.</p>`}</div>`;
     attachUpload("cntCoverFile", "cntCover", sec);
     document.getElementById("cntReset").onclick = () => { document.getElementById("cntForm").reset(); document.getElementById("cntId").value = ""; };
     document.getElementById("cntForm").onsubmit = async e => {
@@ -962,7 +852,7 @@ let adminTab = "manga";
       <div class="field" style="margin-top:8px"><label>المعلومات الكاملة</label><textarea id="chBio"></textarea></div>
       <div style="display:flex;gap:8px;margin-top:12px"><button type="submit" class="btn-primary">حفظ الشخصية</button><button type="button" class="btn-soft" id="chReset">تفريغ</button></div>
     </form>
-    <div class="admin-list">${rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.avatar_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.avatar_url))}" alt="" referrerpolicy="no-referrer">` : `<div class="admin-thumb" style="display:grid;place-items:center;background:${safeHex(DORMS[r.dorm]?.color)};color:#fff;font-family:var(--display)">${esc([...r.name][0])}</div>`}<div><strong>${esc(r.name)}</strong> <span class="pill-status ${r.status}">${r.status === "published" ? "منشور" : "مسودة"}</span><div style="font-size:.78rem;color:var(--muted)">${esc(DORMS[r.dorm]?.name || r.dorm)}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("")}</div>`;
+    <div class="admin-list">${rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.avatar_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.avatar_url))}" alt="">` : `<div class="admin-thumb" style="display:grid;place-items:center;background:${safeHex(DORMS[r.dorm]?.color)};color:#fff;font-family:var(--display)">${esc([...r.name][0])}</div>`}<div><strong>${esc(r.name)}</strong> <span class="pill-status ${r.status}">${r.status === "published" ? "منشور" : "مسودة"}</span><div style="font-size:.78rem;color:var(--muted)">${esc(DORMS[r.dorm]?.name || r.dorm)}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("")}</div>`;
     attachUpload("chAvFile", "chAv", "characters"); attachUpload("chCardFile", "chCard", "characters");
     document.getElementById("chReset").onclick = () => { document.getElementById("chForm").reset(); document.getElementById("chId").value = ""; };
     document.getElementById("chForm").onsubmit = async e => {
@@ -997,7 +887,7 @@ let adminTab = "manga";
       <div class="field" style="margin-top:8px"><label>التفاصيل الكاملة</label><textarea id="guBody"></textarea></div>
       <div style="display:flex;gap:8px;margin-top:12px"><button type="submit" class="btn-primary">حفظ التحديث</button><button type="button" class="btn-soft" id="guReset">تفريغ</button></div>
     </form>
-    <div class="admin-list">${rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.image_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.image_url))}" alt="" referrerpolicy="no-referrer">` : `<div class="admin-thumb" style="display:grid;place-items:center;font-weight:700">${r.region.toUpperCase()}</div>`}<div><strong>${esc(r.title)}</strong> <span class="pill-status ${r.status}">${r.status === "published" ? "منشور" : "مسودة"}</span><div style="font-size:.78rem;color:var(--muted)">${r.region === "en" ? "الإنجليزية" : "اليابانية"} · ${esc(r.event_date)}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("")}</div>`;
+    <div class="admin-list">${rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.image_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.image_url))}" alt="">` : `<div class="admin-thumb" style="display:grid;place-items:center;font-weight:700">${r.region.toUpperCase()}</div>`}<div><strong>${esc(r.title)}</strong> <span class="pill-status ${r.status}">${r.status === "published" ? "منشور" : "مسودة"}</span><div style="font-size:.78rem;color:var(--muted)">${r.region === "en" ? "الإنجليزية" : "اليابانية"} · ${esc(r.event_date)}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("")}</div>`;
     attachUpload("guImgFile", "guImg", "updates");
     document.getElementById("guReset").onclick = () => { document.getElementById("guForm").reset(); document.getElementById("guId").value = ""; };
     document.getElementById("guForm").onsubmit = async e => {
@@ -1053,7 +943,7 @@ let adminTab = "manga";
         <div class="field" style="margin-top:8px"><label>الصقي رابط ملف في كل سطر (أو: الاسم | الرابط)</label><textarea id="bulkUrls" placeholder="لقب 1 | https://drive.google.com/file/d/XXXX/view"></textarea></div>
         <button type="button" class="btn-primary" id="bulkImportBtn" style="margin-top:8px">استيراد وتحويل الروابط</button>
       </div>
-      <div class="admin-list">${rows.length ? rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.image_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.image_url))}" alt="" referrerpolicy="no-referrer">` : `<div class="admin-thumb" style="display:grid;place-items:center;background:${safeHex(r.accent_color)};color:#fff;font-size:.7rem">${r.type}</div>`}<div><strong>${esc(r.name)}</strong> <span class="pill-status ${r.is_active ? "published" : "draft"}">${r.is_active ? "نشط" : "مخفي"}</span><div style="font-size:.78rem;color:var(--muted)">${r.type === "frame" ? "إطار" : (r.type === "title" ? "لقب" : "أفاتار")}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("") : `<p style="color:var(--muted)">لا توجد صور إطارات أو ألقاب بعد.</p>`}</div>`;
+      <div class="admin-list">${rows.length ? rows.map((r, i) => `<div class="admin-row"><div class="admin-row-info">${r.image_url ? `<img class="admin-thumb" src="${esc(normalizeDriveUrl(r.image_url))}" alt="">` : `<div class="admin-thumb" style="display:grid;place-items:center;background:${safeHex(r.accent_color)};color:#fff;font-size:.7rem">${r.type}</div>`}<div><strong>${esc(r.name)}</strong> <span class="pill-status ${r.is_active ? "published" : "draft"}">${r.is_active ? "نشط" : "مخفي"}</span><div style="font-size:.78rem;color:var(--muted)">${r.type === "frame" ? "إطار" : (r.type === "title" ? "لقب" : "أفاتار")}</div></div></div><div class="admin-row-actions"><button type="button" class="btn-soft" data-up="${i}">↑</button><button type="button" class="btn-soft" data-dn="${i}">↓</button><button type="button" class="btn-soft" data-edit="${esc(r.id)}">تعديل</button><button type="button" class="btn-danger" data-del="${esc(r.id)}">حذف</button></div></div>`).join("") : `<p style="color:var(--muted)">لا توجد صور إطارات أو ألقاب بعد.</p>`}</div>`;
     attachUpload("cosFile", "cosImg", "cosmetics");
     document.getElementById("cosReset").onclick = () => { document.getElementById("cosForm").reset(); document.getElementById("cosId").value = ""; };
     document.getElementById("cosForm").onsubmit = async e => {
@@ -1115,18 +1005,16 @@ let adminTab = "manga";
 
   async function reloadDynamicData() {
     if (!ready) { renderHomeMeta(); renderTimeline(); rebuildSearchIndex(); return; }
-    try {
-      const [cR, uR, nR, sR] = await Promise.all([
-        db.from("characters").select("*").eq("status", "published").order("sort_order", { ascending:true }).order("name", { ascending:true }),
-        db.from("game_updates").select("*").eq("status", "published").order("sort_order", { ascending:true }).order("event_date", { ascending:false }),
-        db.from("content_items").select("*").eq("status", "published").order("sort_order", { ascending:true }).order("created_at", { ascending:true }),
-        db.from("site_settings").select("*").eq("key", "general").maybeSingle()
-      ]);
-      if (!cR.error && cR.data) state.characters = cR.data;
-      if (!uR.error && uR.data) state.gameUpdates = uR.data;
-      if (!nR.error && nR.data) state.contentItems = nR.data;
-      if (!sR.error && sR.data?.value) state.siteSettings = sR.data.value;
-    } catch (e) {}
+    const [cR, uR, nR, sR] = await Promise.all([
+      db.from("characters").select("*").eq("status", "published").order("sort_order", { ascending:true }).order("name", { ascending:true }),
+      db.from("game_updates").select("*").eq("status", "published").order("sort_order", { ascending:true }).order("event_date", { ascending:false }),
+      db.from("content_items").select("*").eq("status", "published").order("sort_order", { ascending:true }).order("created_at", { ascending:true }),
+      db.from("site_settings").select("*").eq("key", "general").maybeSingle()
+    ]);
+    if (!cR.error && cR.data) state.characters = cR.data;
+    if (!uR.error && uR.data) state.gameUpdates = uR.data;
+    if (!nR.error && nR.data) state.contentItems = nR.data;
+    if (!sR.error && sR.data?.value) state.siteSettings = sR.data.value;
     renderHomeMeta(); renderTimeline(); rebuildSearchIndex();
   }
   function renderHomeMeta() {
@@ -1168,14 +1056,14 @@ let adminTab = "manga";
       if (ch) {
         const d = DORMS[ch.dorm] || DORMS.other, img = normalizeDriveUrl(ch.card_image_url || ch.avatar_url);
         winEmptyWrap.hidden = true; winSubs.hidden = true;
-        winDynamic.innerHTML = `<div style="text-align:right;margin-bottom:10px"><button type="button" class="btn-soft" id="backCh">→ العودة لقائمة الشخصيات</button></div><div class="dyn-detail">${img ? `<img class="dyn-detail-cover" src="${esc(img)}" alt="${esc(ch.name)}" referrerpolicy="no-referrer">` : ""}<span class="dorm-pill" style="--c:${esc(d.color)}">${esc(d.name)}</span><h3 style="margin-top:8px">${esc(ch.name)} ${ch.english_name ? `<small style="color:var(--muted);font-family:var(--body);font-size:.9rem">(${esc(ch.english_name)})</small>` : ""}</h3><dl class="meta-grid">${ch.role_title ? `<div class="meta-box"><dt>الصفة</dt><dd>${esc(ch.role_title)}</dd></div>` : ""}${ch.school_year ? `<div class="meta-box"><dt>السنة الدراسية</dt><dd>${esc(ch.school_year)}</dd></div>` : ""}${ch.birthday ? `<div class="meta-box"><dt>تاريخ الميلاد</dt><dd>${esc(ch.birthday)}</dd></div>` : ""}${ch.height ? `<div class="meta-box"><dt>الطول</dt><dd>${esc(ch.height)}</dd></div>` : ""}</dl><p style="margin:10px 0 0;white-space:pre-line">${esc(ch.bio || ch.summary || "لا توجد تفاصيل إضافية بعد.")}</p></div>`;
+        winDynamic.innerHTML = `<div style="text-align:right;margin-bottom:10px"><button type="button" class="btn-soft" id="backCh">→ العودة لقائمة الشخصيات</button></div><div class="dyn-detail">${img ? `<img class="dyn-detail-cover" src="${esc(img)}" alt="${esc(ch.name)}">` : ""}<span class="dorm-pill" style="--c:${esc(d.color)}">${esc(d.name)}</span><h3 style="margin-top:8px">${esc(ch.name)} ${ch.english_name ? `<small style="color:var(--muted);font-family:var(--body);font-size:.9rem">(${esc(ch.english_name)})</small>` : ""}</h3><dl class="meta-grid">${ch.role_title ? `<div class="meta-box"><dt>الصفة</dt><dd>${esc(ch.role_title)}</dd></div>` : ""}${ch.school_year ? `<div class="meta-box"><dt>السنة الدراسية</dt><dd>${esc(ch.school_year)}</dd></div>` : ""}${ch.birthday ? `<div class="meta-box"><dt>تاريخ الميلاد</dt><dd>${esc(ch.birthday)}</dd></div>` : ""}${ch.height ? `<div class="meta-box"><dt>الطول</dt><dd>${esc(ch.height)}</dd></div>` : ""}</dl><p style="margin:10px 0 0;white-space:pre-line">${esc(ch.bio || ch.summary || "لا توجد تفاصيل إضافية بعد.")}</p></div>`;
         document.getElementById("backCh").onclick = () => renderCharactersView();
         renderComments(winComments, "character", ch.slug || ch.id, hlCmt); return;
       }
     }
     const dorms = [...new Set(list.map(c => c.dorm))], filtered = activeCharDorm === "all" ? list : list.filter(c => c.dorm === activeCharDorm);
     winEmptyWrap.hidden = filtered.length > 0; winSubs.hidden = true;
-    winDynamic.innerHTML = `<div class="tabs-row"><button type="button" class="tab-btn ${activeCharDorm === "all" ? "active" : ""}" data-dorm="all">الكل</button>${dorms.map(dk => `<button type="button" class="tab-btn ${activeCharDorm === dk ? "active" : ""}" data-dorm="${esc(dk)}">${esc(DORMS[dk]?.name || dk)}</button>`).join("")}</div><div class="dyn-grid">${filtered.map(ch => { const d = DORMS[ch.dorm] || DORMS.other, img = normalizeDriveUrl(ch.card_image_url || ch.avatar_url); return `<button type="button" class="dyn-card" data-char-open="${esc(ch.id)}">${img ? `<img class="dyn-card-img" src="${esc(img)}" alt="${esc(ch.name)}" referrerpolicy="no-referrer">` : `<div class="dyn-card-img" style="display:grid;place-items:center;background:${esc(d.color)};color:#fbf7f0;font-family:var(--display);font-size:2.4rem">${esc([...ch.name][0])}</div>`}<div class="dyn-card-body"><span class="dorm-pill" style="--c:${esc(d.color)}">${esc(d.name)}</span><strong>${esc(ch.name)}</strong>${ch.english_name ? `<small>${esc(ch.english_name)}</small>` : ""}${ch.summary ? `<small style="margin-top:4px">${esc(ch.summary)}</small>` : ""}</div></button>`; }).join("")}</div>`;
+    winDynamic.innerHTML = `<div class="tabs-row"><button type="button" class="tab-btn ${activeCharDorm === "all" ? "active" : ""}" data-dorm="all">الكل</button>${dorms.map(dk => `<button type="button" class="tab-btn ${activeCharDorm === dk ? "active" : ""}" data-dorm="${esc(dk)}">${esc(DORMS[dk]?.name || dk)}</button>`).join("")}</div><div class="dyn-grid">${filtered.map(ch => { const d = DORMS[ch.dorm] || DORMS.other, img = normalizeDriveUrl(ch.card_image_url || ch.avatar_url); return `<button type="button" class="dyn-card" data-char-open="${esc(ch.id)}">${img ? `<img class="dyn-card-img" src="${esc(img)}" alt="${esc(ch.name)}">` : `<div class="dyn-card-img" style="display:grid;place-items:center;background:${esc(d.color)};color:#fbf7f0;font-family:var(--display);font-size:2.4rem">${esc([...ch.name][0])}</div>`}<div class="dyn-card-body"><span class="dorm-pill" style="--c:${esc(d.color)}">${esc(d.name)}</span><strong>${esc(ch.name)}</strong>${ch.english_name ? `<small>${esc(ch.english_name)}</small>` : ""}${ch.summary ? `<small style="margin-top:4px">${esc(ch.summary)}</small>` : ""}</div></button>`; }).join("")}</div>`;
     winDynamic.querySelectorAll("[data-dorm]").forEach(b => b.onclick = () => { activeCharDorm = b.dataset.dorm; renderCharactersView(); });
     winDynamic.querySelectorAll("[data-char-open]").forEach(b => b.onclick = () => renderCharactersView(null, b.dataset.charOpen));
     renderComments(winComments, "section", "characters", hlCmt);
@@ -1189,7 +1077,7 @@ let adminTab = "manga";
         activeUpdateRegion = u.region;
         const img = normalizeDriveUrl(u.image_url);
         winEmptyWrap.hidden = true; winSubs.hidden = true;
-        winDynamic.innerHTML = `<div style="text-align:right;margin-bottom:10px"><button type="button" class="btn-soft" id="backUpd">→ العودة إلى التحديثات</button></div><div class="dyn-detail">${img ? `<img class="dyn-detail-cover" src="${esc(img)}" alt="${esc(u.title)}" referrerpolicy="no-referrer">` : ""}<span class="dorm-pill" style="--c:${u.region === "en" ? "#4f8fa8" : "#b5564f"}">${u.region === "en" ? "التحديثات الإنجليزية (EN)" : "التحديثات اليابانية (JP)"}</span><h3 style="margin-top:8px">${esc(u.title)}</h3><small style="color:var(--muted)">${safeDate(u.event_date)}</small>${u.summary ? `<p style="font-weight:700;margin:10px 0 4px">${esc(u.summary)}</p>` : ""}<p style="margin:6px 0 0;white-space:pre-line">${esc(u.body || "")}</p>${safeUrl(u.external_url) ? `<a class="btn-primary" style="margin-top:12px" href="${esc(safeUrl(u.external_url))}" target="_blank" rel="noopener">عرض المصدر ↗</a>` : ""}</div>`;
+        winDynamic.innerHTML = `<div style="text-align:right;margin-bottom:10px"><button type="button" class="btn-soft" id="backUpd">→ العودة إلى التحديثات</button></div><div class="dyn-detail">${img ? `<img class="dyn-detail-cover" src="${esc(img)}" alt="${esc(u.title)}">` : ""}<span class="dorm-pill" style="--c:${u.region === "en" ? "#4f8fa8" : "#b5564f"}">${u.region === "en" ? "التحديثات الإنجليزية (EN)" : "التحديثات اليابانية (JP)"}</span><h3 style="margin-top:8px">${esc(u.title)}</h3><small style="color:var(--muted)">${safeDate(u.event_date)}</small>${u.summary ? `<p style="font-weight:700;margin:10px 0 4px">${esc(u.summary)}</p>` : ""}<p style="margin:6px 0 0;white-space:pre-line">${esc(u.body || "")}</p>${safeUrl(u.external_url) ? `<a class="btn-primary" style="margin-top:12px" href="${esc(safeUrl(u.external_url))}" target="_blank" rel="noopener">عرض المصدر ↗</a>` : ""}</div>`;
         document.getElementById("backUpd").onclick = () => renderGameUpdatesView();
         renderComments(winComments, "game_update", u.id, hlCmt); return;
       }
@@ -1197,7 +1085,7 @@ let adminTab = "manga";
     const filtered = state.gameUpdates.filter(u => u.region === activeUpdateRegion);
     winSubs.hidden = true; winEmptyWrap.hidden = filtered.length > 0;
     document.getElementById("winEmpty").textContent = activeUpdateRegion === "en" ? "لا توجد تحديثات إنجليزية منشورة بعد…" : "لا توجد تحديثات يابانية منشورة بعد…";
-    winDynamic.innerHTML = `<div class="tabs-row"><button type="button" class="tab-btn ${activeUpdateRegion === "en" ? "active" : ""}" data-reg="en">التحديثات الإنجليزية (EN)</button><button type="button" class="tab-btn ${activeUpdateRegion === "jp" ? "active" : ""}" data-reg="jp">التحديثات اليابانية (JP)</button></div>${filtered.length ? `<div class="dyn-grid">${filtered.map(u => { const img = normalizeDriveUrl(u.image_url); return `<button type="button" class="dyn-card" data-upd-open="${esc(u.id)}">${img ? `<img class="dyn-card-img" src="${esc(img)}" alt="${esc(u.title)}" referrerpolicy="no-referrer">` : `<div class="dyn-card-img" style="display:grid;place-items:center;font-weight:700;color:var(--muted)">${u.region.toUpperCase()}</div>`}<div class="dyn-card-body"><small>${safeDate(u.event_date)}</small><strong>${esc(u.title)}</strong>${u.summary ? `<small>${esc(u.summary)}</small>` : ""}</div></button>`; }).join("")}</div>` : ""}`;
+    winDynamic.innerHTML = `<div class="tabs-row"><button type="button" class="tab-btn ${activeUpdateRegion === "en" ? "active" : ""}" data-reg="en">التحديثات الإنجليزية (EN)</button><button type="button" class="tab-btn ${activeUpdateRegion === "jp" ? "active" : ""}" data-reg="jp">التحديثات اليابانية (JP)</button></div>${filtered.length ? `<div class="dyn-grid">${filtered.map(u => { const img = normalizeDriveUrl(u.image_url); return `<button type="button" class="dyn-card" data-upd-open="${esc(u.id)}">${img ? `<img class="dyn-card-img" src="${esc(img)}" alt="${esc(u.title)}">` : `<div class="dyn-card-img" style="display:grid;place-items:center;font-weight:700;color:var(--muted)">${u.region.toUpperCase()}</div>`}<div class="dyn-card-body"><small>${safeDate(u.event_date)}</small><strong>${esc(u.title)}</strong>${u.summary ? `<small>${esc(u.summary)}</small>` : ""}</div></button>`; }).join("")}</div>` : ""}`;
     winDynamic.querySelectorAll("[data-reg]").forEach(b => b.onclick = () => { activeUpdateRegion = b.dataset.reg; renderGameUpdatesView(); });
     winDynamic.querySelectorAll("[data-upd-open]").forEach(b => b.onclick = () => renderGameUpdatesView(null, b.dataset.updOpen));
     renderComments(winComments, "section", "game-updates-" + activeUpdateRegion, hlCmt);
@@ -1209,7 +1097,7 @@ let adminTab = "manga";
       if (it) {
         const chs = secItems.filter(x => x.parent_id === it.id), cover = normalizeDriveUrl(it.cover_url);
         winEmptyWrap.hidden = true; winSubs.hidden = true;
-        winDynamic.innerHTML = `<div style="text-align:right;margin-bottom:10px"><button type="button" class="btn-soft" id="backSec">→ العودة إلى ${esc(s.name)}</button></div><div class="dyn-detail">${cover ? `<img class="dyn-detail-cover" src="${esc(cover)}" alt="${esc(it.title)}" referrerpolicy="no-referrer">` : ""}<h3>${esc(it.title)} ${it.chapter_number ? `<small style="color:var(--muted);font-family:var(--body);font-size:.9rem">· ${esc(it.chapter_number)}</small>` : ""}</h3>${it.summary ? `<p style="font-weight:700;margin:8px 0">${esc(it.summary)}</p>` : ""}${it.body ? `<p style="white-space:pre-line">${esc(it.body)}</p>` : ""}${safeUrl(it.external_url) ? `<a class="btn-primary" style="margin-top:10px" href="${esc(safeUrl(it.external_url))}" target="_blank" rel="noopener">فتح الرابط ↗</a>` : ""}${chs.length ? `<h4 style="margin:18px 0 8px;font-family:var(--display)">الفصول التابعة</h4><div class="chapter-list">${chs.map(ch => `<button type="button" class="chapter-row" data-item-open="${esc(ch.id)}"><span><strong>${esc(ch.title)}</strong> ${ch.chapter_number ? `· ${esc(ch.chapter_number)}` : ""}</span><small style="color:var(--accent)">قراءة ←</small></button>`).join("")}</div>` : ""}${(it.gallery_urls?.length) ? `<div class="gallery-reader">${it.gallery_urls.map(u => `<img src="${esc(normalizeDriveUrl(u))}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join("")}</div>` : ""}</div>`;
+        winDynamic.innerHTML = `<div style="text-align:right;margin-bottom:10px"><button type="button" class="btn-soft" id="backSec">→ العودة إلى ${esc(s.name)}</button></div><div class="dyn-detail">${cover ? `<img class="dyn-detail-cover" src="${esc(cover)}" alt="${esc(it.title)}">` : ""}<h3>${esc(it.title)} ${it.chapter_number ? `<small style="color:var(--muted);font-family:var(--body);font-size:.9rem">· ${esc(it.chapter_number)}</small>` : ""}</h3>${it.summary ? `<p style="font-weight:700;margin:8px 0">${esc(it.summary)}</p>` : ""}${it.body ? `<p style="white-space:pre-line">${esc(it.body)}</p>` : ""}${safeUrl(it.external_url) ? `<a class="btn-primary" style="margin-top:10px" href="${esc(safeUrl(it.external_url))}" target="_blank" rel="noopener">فتح الرابط ↗</a>` : ""}${chs.length ? `<h4 style="margin:18px 0 8px;font-family:var(--display)">الفصول التابعة</h4><div class="chapter-list">${chs.map(ch => `<button type="button" class="chapter-row" data-item-open="${esc(ch.id)}"><span><strong>${esc(ch.title)}</strong> ${ch.chapter_number ? `· ${esc(ch.chapter_number)}` : ""}</span><small style="color:var(--accent)">قراءة ←</small></button>`).join("")}</div>` : ""}${(it.gallery_urls?.length) ? `<div class="gallery-reader">${it.gallery_urls.map(u => `<img src="${esc(normalizeDriveUrl(u))}" alt="" loading="lazy">`).join("")}</div>` : ""}</div>`;
         document.getElementById("backSec").onclick = () => renderContentView(secId, null, it.parent_id || null);
         winDynamic.querySelectorAll("[data-item-open]").forEach(b => b.onclick = () => renderContentView(secId, null, b.dataset.itemOpen));
         renderComments(winComments, "content", it.id, hlCmt); return;
@@ -1218,7 +1106,7 @@ let adminTab = "manga";
     const roots = secItems.filter(i => !i.parent_id);
     if (roots.length) {
       winEmptyWrap.hidden = true;
-      winDynamic.innerHTML = `<div class="dyn-grid">${roots.map(it => { const cover = normalizeDriveUrl(it.cover_url), cnt = secItems.filter(x => x.parent_id === it.id).length; return `<button type="button" class="dyn-card" data-item-open="${esc(it.id)}">${cover ? `<img class="dyn-card-img" src="${esc(cover)}" alt="${esc(it.title)}" referrerpolicy="no-referrer">` : `<div class="dyn-card-img" style="display:grid;place-items:center;color:var(--muted);font-size:.82rem">${esc(s.name)}</div>`}<div class="dyn-card-body"><strong>${esc(it.title)}</strong>${cnt ? `<small>${cnt.toLocaleString("ar")} فصول</small>` : ""}${it.summary ? `<small>${esc(it.summary)}</small>` : ""}</div></button>`; }).join("")}</div>`;
+      winDynamic.innerHTML = `<div class="dyn-grid">${roots.map(it => { const cover = normalizeDriveUrl(it.cover_url), cnt = secItems.filter(x => x.parent_id === it.id).length; return `<button type="button" class="dyn-card" data-item-open="${esc(it.id)}">${cover ? `<img class="dyn-card-img" src="${esc(cover)}" alt="${esc(it.title)}">` : `<div class="dyn-card-img" style="display:grid;place-items:center;color:var(--muted);font-size:.82rem">${esc(s.name)}</div>`}<div class="dyn-card-body"><strong>${esc(it.title)}</strong>${cnt ? `<small>${cnt.toLocaleString("ar")} فصول</small>` : ""}${it.summary ? `<small>${esc(it.summary)}</small>` : ""}</div></button>`; }).join("")}</div>`;
       winDynamic.querySelectorAll("[data-item-open]").forEach(b => b.onclick = () => renderContentView(secId, null, b.dataset.itemOpen));
     } else { winDynamic.innerHTML = ""; winEmptyWrap.hidden = false; document.getElementById("winEmpty").textContent = s.empty; }
     winSubs.hidden = false;
@@ -1353,27 +1241,8 @@ let adminTab = "manga";
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), toTop = document.getElementById("toTop"), progress = document.getElementById("progress");
   const onScroll = () => { const max = document.documentElement.scrollHeight - innerHeight; progress.style.setProperty("--p", max > 0 ? Math.min(scrollY / max, 1) : 0); toTop.classList.toggle("show", scrollY > 300); };
   window.addEventListener("scroll", onScroll, { passive:true }); window.addEventListener("resize", onScroll); onScroll();
-
-  const SUIT_SVGS = [
-    '<svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 2px rgba(42,26,15,.28))"><path fill="#c08e62" stroke="#5e3b24" stroke-width="1.45" stroke-linejoin="round" d="M12 21.2 C12 21.2 3 15.2 3 8.8 C3 5.7 5.4 3.5 8.2 3.5 C10 3.5 11.4 4.5 12 5.8 C12.6 4.5 14 3.5 15.8 3.5 C18.6 3.5 21 5.7 21 8.8 C21 15.2 12 21.2 12 21.2 Z"/></svg>',
-    '<svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 2px rgba(42,26,15,.28))"><path fill="#5b3a24" stroke="#d7b48f" stroke-width="1.35" stroke-linejoin="round" d="M12 2.2 C12 2.2 4 9.5 4 14 C4 16.8 6.2 18.6 8.6 18.6 C10.1 18.6 11.1 17.8 11.5 17 C11.3 19.2 10.4 20.7 9 21.8 L15 21.8 C13.6 20.7 12.7 19.2 12.5 17 C12.9 17.8 13.9 18.6 15.4 18.6 C17.8 18.6 20 16.8 20 14 C20 9.5 12 2.2 12 2.2 Z"/></svg>',
-    '<svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 2px rgba(42,26,15,.28))"><path fill="#5b3a24" stroke="#d7b48f" stroke-width="1.35" stroke-linejoin="round" d="M12 2.6 C9.6 2.6 7.8 4.4 7.8 6.8 C7.8 7.9 8.2 8.9 8.9 9.6 C8.3 9.3 7.6 9.1 6.8 9.1 C4.4 9.1 2.6 10.9 2.6 13.3 C2.6 15.7 4.4 17.5 6.8 17.5 C8.5 17.5 10 16.5 10.6 15.1 C10.6 18 9.8 20.2 8.6 21.6 L15.4 21.6 C14.2 20.2 13.4 18 13.4 15.1 C14 16.5 15.5 17.5 17.2 17.5 C19.6 17.5 21.4 15.7 21.4 13.3 C21.4 10.9 19.6 9.1 17.2 9.1 C16.4 9.1 15.7 9.3 15.1 9.6 C15.8 8.9 16.2 7.9 16.2 6.8 C16.2 4.4 14.4 2.6 12 2.6 Z"/></svg>',
-    '<svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 2px rgba(42,26,15,.28))"><path fill="#c08e62" stroke="#5e3b24" stroke-width="1.45" stroke-linejoin="round" d="M12 2 L20 12 L12 22 L4 12 Z"/></svg>'
-  ];
-  const makeSpark = (x, y, dx, dy, sz, i) => {
-    const s = document.createElement("span");
-    s.className = "spark";
-    s.setAttribute("aria-hidden", "true");
-    s.style.width = sz + "px";
-    s.style.height = sz + "px";
-    s.innerHTML = SUIT_SVGS[i % SUIT_SVGS.length];
-    s.style.left = x + "px"; s.style.top = y + "px";
-    s.style.setProperty("--dx", dx + "px"); s.style.setProperty("--dy", dy + "px");
-    s.style.setProperty("--sz", sz + "px");
-    s.style.setProperty("--rot", (Math.random() - .5) * 70 + "deg");
-    s.onanimationend = () => s.remove();
-    document.body.appendChild(s);
-  };
+  const SUITS = ["\u2661","\u2664","\u2667","\u2662"];
+  const makeSpark = (x, y, dx, dy, sz, i) => { const s = document.createElement("span"); s.className = "spark"; s.setAttribute("aria-hidden", "true"); s.textContent = SUITS[i % SUITS.length] + "\uFE0E"; s.style.left = x + "px"; s.style.top = y + "px"; s.style.setProperty("--dx", dx + "px"); s.style.setProperty("--dy", dy + "px"); s.style.setProperty("--sz", sz + "px"); s.style.setProperty("--rot", (Math.random() - .5) * 70 + "deg"); s.onanimationend = () => s.remove(); document.body.appendChild(s); };
   let riding = false;
   toTop.onclick = () => {
     if (riding) return; const sy = scrollY; if (calm.matches || sy < 1) { window.scrollTo({ top:0, behavior:"instant" }); return; }
@@ -1385,7 +1254,7 @@ let adminTab = "manga";
   };
   document.addEventListener("pointerdown", e => {
     if (calm.matches || !e.target.closest("a, button, summary, [role='button'], [role='option'], .card")) return;
-    const first = Math.floor(Math.random() * SUIT_SVGS.length);
+    const first = Math.floor(Math.random() * SUITS.length);
     for (let i = 0; i < 8; i++) { const ang = (Math.PI*2*i)/8 + Math.random()*.5, dist = 24 + Math.random()*24; makeSpark(e.clientX, e.clientY, Math.cos(ang)*dist, Math.sin(ang)*dist, 13 + Math.random()*9, first + i); }
   });
 
