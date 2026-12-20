@@ -436,3 +436,23 @@ h1::after{content:"";display:block;width:150px;height:12px;margin:12px auto 0;ba
 @media (max-width:720px){.profile-editor{grid-template-columns:1fr}.profile-preview-sticky{position:static}}
 @media (max-width:520px){.topbar-inner{gap:6px;padding:6px}.burger,.theme-btn,.icon-circle,.avatar-btn{width:38px;height:38px}.search input{height:38px;padding:0 36px 0 12px;font-size:13px}.search svg{right:11px;width:15px;height:15px}.search kbd{display:none}.timeline li{flex-wrap:wrap}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:16px 10px 14px}.win-body{padding:18px 14px}.to-top{width:54px;height:50px;left:12px;bottom:12px}.to-top .broom-icon{width:27px;height:27px;margin-top:-6px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}.splash{display:none}}
+
+/* Click-spawned card-suit sparks */
+.spark{
+  position:fixed;
+  z-index:9997;
+  width:var(--sz,16px);
+  height:var(--sz,16px);
+  margin:calc(var(--sz,16px) * -0.5) 0 0 calc(var(--sz,16px) * -0.5);
+  pointer-events:none;
+  display:grid;
+  place-items:center;
+  color:var(--accent);
+  animation:sparkPop .65s cubic-bezier(.2,.85,.3,1) forwards;
+}
+.spark svg{width:100%;height:100%;display:block}
+@keyframes sparkPop{
+  0%{opacity:0;transform:translate(0,0) scale(.35) rotate(0deg)}
+  20%{opacity:.95}
+  100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,-24px)) scale(1.05) rotate(var(--rot,25deg))}
+}
